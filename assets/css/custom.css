@@ -28,3 +28,268 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
+
+
+/* ------------------------------------------------------------------
+   Aged film strip
+   The content column (main + footer) is drawn as a vertical strip of old
+   sepia film down the middle of a black page: cream backlit sprocket holes,
+   brown-black base with grain, dust specks, dirt and vertical scratches.
+   Cards are full-width frames; photos get grain/dust/vignette heaviest in
+   the corners. All textures are SVG noise data URIs (no image files).
+   Light mode is not styled separately: the site is dark-only for now.
+   ------------------------------------------------------------------ */
+:root {
+  --film-edge: 90px;                  /* width of each perforated edge */
+  --film-width: 100%;                 /* strip width: 100% = same width as the header bar content */
+  --film-hole: 224 211 186;           /* backlit perforation colour */
+  --film-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --film-dirt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='523' height='523'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .02  0 0 0 0 .015  0 0 0 0 .01  -3.2 0 0 0 1.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --film-hole-dirt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='263' height='263'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .3  0 0 0 0 .21  0 0 0 0 .12  -4.2 0 0 0 1.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --film-chips: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='1150'%3E%3Cpath fill='rgb(238,229,210)' stroke='rgb(238,229,210)' stroke-width='1.2' stroke-linejoin='round' opacity='.35' d='M785.3 20.9L784.3 18.6L786.3 16.3L788.5 20.7ZM865.6 435.9L866.2 436.1L867.6 437.9L865.3 437.9ZM978.9 924.4L975.6 920.8L977.8 916.1L983.1 919.5ZM534.1 143.3L534.3 144.4L534.7 145.7L534.1 146.3L532.4 146.5L532.2 146.1ZM211.3 841.2L210.1 838.9L213.8 842.6L213.1 842.6ZM25 846.1L23.9 847.3L23.7 846.9L24 846.8ZM398.9 319.8L399 320.9L398.5 320.9L398 319.8L398.1 319.6ZM6 865.5L3.1 863.5L5.8 861.3L8.5 863.2ZM983.9 332.9L984.1 332.2L984.6 332.1L984.8 332.3L985.1 332.5ZM895.4 56.6L894.7 55.3L897.6 54.4L897.9 57ZM898.5 111.9L896.8 112.3L897 110.1L898.1 109.7L898.7 111.2ZM838.1 1081.4L836.6 1083.9L836.8 1083.6L836.2 1082.9L836.9 1081.6ZM79.6 290.4L80.2 284.4L85.6 284.9L85 291.8ZM61.1 848L61.1 848.3L59.8 850.2L59.6 850.3L59.6 849.9ZM649.2 47.6L645.4 45.5L647 42.6L650.5 45.3ZM158.6 312.8L148.8 313.7L150 306.2L158.4 304.6ZM819.1 1109.7L814.1 1117.9L805.1 1111.9L811.9 1105.3ZM447.3 931.4L451.4 930.1L453.7 934.3L449.2 935ZM95.6 316L89.5 319.7L85.3 313.8L90.6 308.6ZM968.8 140.8L967.9 137.8L970.6 136.9L972.9 139.2ZM11.1 298.1L9.7 296.8L9.5 295.5L9 295.2L10.1 293.7ZM235.3 852.1L229.4 852.2L228.5 846.4L235.1 846.8ZM466.9 185.8L465.1 185.7L463.5 182.8L466.7 181.7L466.8 182ZM922.5 141.2L917.2 142.3L915.5 136.9L921.5 136.1ZM402.5 268.5L402.8 269.9L401.3 270L401.2 269.5ZM411.9 968.5L413.2 968.8L412.6 969.8L411.7 969.1ZM913.3 265.6L917.6 260.6L925.3 265.4L918.3 268.4ZM97.3 838.2L98.9 837.3L99.8 837.1L100.8 839.3L100.5 839.3L98.3 839.6ZM811.5 111.2L811.9 111L812.6 110.4L815.9 110.4L814.1 113.6ZM71.3 141L71.1 145.1L67.1 145L66.4 139.8ZM648.3 1139.7L643.6 1140.4L643.5 1136.5L648.7 1134.9ZM503 370.3L510.5 365.6L522.7 371.2L512.4 375.4ZM657.8 53.8L655.6 51.7L658 48.4L660.3 50.5ZM662.1 15.5L666.2 17.1L666.1 17.5L666.1 17.5ZM555.9 179.2L560.7 178.1L563.2 183.6L556.9 184.4ZM706.2 1125.7L706.7 1126.1L707 1126.4L705.7 1127ZM229 926.7L229.1 926.1L229.4 925.8L231 926.6L230.2 927.3ZM491.9 436L493.6 434.4L494.4 435.3L494.3 435.5ZM610.5 30.3L613.3 31.7L613.2 36.5L610.2 34.9ZM244.7 525.2L248.5 521.1L254.8 524L251.7 529.2ZM150.8 1142.1L150.2 1141.8L149.6 1141.1L151.9 1141.4L151.3 1141.9ZM972.5 194.9L969 187.1L976.1 180.3L978.1 190.9ZM568.2 165.2L568.1 164.8L568.8 165.3L569 165L568.3 167.9L566.6 166.3ZM270.2 697.2L269.1 697.1L269.3 696.5L269.8 695.9ZM906.9 963.3L908.1 959.4L908.2 960.1L908.6 961.9ZM670.5 388.2L671.4 388.5L671.2 388.9L669.8 390.5L669.6 390.5L668.1 389.7ZM446 137.3L445.8 136.6L447.7 135.3L448.4 136.1ZM525 334.7L524.7 337.4L524.6 337.9L521.4 336.5Z'/%3E%3Cpath fill='rgb(238,229,210)' stroke='rgb(238,229,210)' stroke-width='1.2' stroke-linejoin='round' opacity='.9' d='M217.7 371.6L222.6 371.1L221.2 374.5L216.4 375.1ZM278.8 847.3L278.8 847.2L279.4 844.6L280.2 844.5ZM718 248.4L727.1 248.2L725.3 257.3L716.8 256.9ZM82.8 258L82.1 260.8L82 260.8L81.9 258.1ZM497.1 200.8L495.3 199.1L495.7 198.1L497.7 199.4ZM323.1 876.4L316.1 877.6L311.6 868.3L321.8 867.1ZM934.4 1052.5L937.6 1055.9L937.3 1055.9L934.7 1057.3L933.1 1056.1L933.3 1055.3ZM571 75.5L569.6 73.3L569.8 73.1L570.7 73.1ZM986.3 1058.8L986.7 1057.6L988.1 1058.7L987.1 1060.4L986.8 1060.6L986.7 1060.3ZM271.9 13.1L275 4.6L281.4 9.2L277.8 18.5ZM952.4 229.3L952.4 221.6L961.3 222.6L962.3 229.6ZM146.4 985.3L146.6 985.3L147 984.8L147.2 986.5L146.9 986.4L146.8 986.3ZM628.2 74.3L629.1 74.3L629.8 74L630.4 73.6L631.3 75.8ZM496.1 41.7L497.1 41.8L496.7 42L497.1 42.2L494.5 41.6L495.2 41.6ZM975.3 1048.9L971.3 1048.3L972.4 1045.9L975 1045.8ZM981.1 1115.3L977.1 1112.9L978.4 1109.5L983 1112ZM518.7 62.8L518.1 63.4L516.8 64.7L514.8 62.6L516.5 61ZM683.1 40.1L691.9 39.3L692.2 47.7L682.3 50.4ZM157.8 62.5L159.5 66.7L155.4 67.6L154.5 64.1ZM628.2 110L628.7 110.5L629.3 111.6L628.2 112.5L627.2 112.4ZM581 231.9L583.1 234.8L577.6 236.8L577.6 232.8ZM830.6 28.4L833.4 36.3L827.4 38.2L824.8 32.7ZM674.6 1120.4L675.5 1122L674.9 1123L674.5 1123.5L672.9 1122.7L673 1121.3ZM640.2 1140.8L640.5 1141L640.5 1140.9L640.7 1142.7L639.9 1142.6ZM67.6 456.9L63.3 458L64.4 456.1L65.1 455.7L66.8 456.1ZM218.5 279.8L218.4 279L219.7 279.6L219.7 279.7L219.8 279.9L218.9 280.2ZM827.3 1117.4L827.8 1117.7L827.5 1118L825.2 1119.5L825.3 1115.5ZM580.1 1148.8L576 1151.6L571.9 1147.5L574.8 1142.8ZM7.7 176.5L7.9 175.7L9.4 175.4L9.2 176.1L10.1 176.4L6.6 177.9ZM63.8 221.5L64.3 221.3L64.4 221.6L65.2 221.4L65.7 223.1ZM763.3 783L760.6 783.8L760.1 782.5L763.8 781.1ZM7.3 283.9L7.8 274L17.2 268.6L18.5 278.3ZM875.8 193.3L875.8 192.7L878.9 192.1L879.1 192.3ZM49.5 224.1L49.5 220.1L51.5 219.1L53 222.3ZM945.1 882.4L944.3 882.6L941.8 883.1L940.9 881.3L941.8 879.6ZM25.3 116L24.8 115.5L24.4 115L25.9 112.3ZM560.1 225.3L557.5 215.8L564.8 213.8L569.3 222.1ZM929.1 346.4L927.9 344.9L927.6 344.5L929.7 342.4L930.1 344L930.3 345.1ZM729.1 155L733.8 153.1L735.8 156.2L731.8 157.3ZM900.9 91.7L900.8 91.9L899.9 92.3L899.4 92L898.6 91.1L900.7 90.8ZM41.7 273.3L41.6 272.9L41.6 272.9L43.3 273L43.2 273.3ZM842.3 1041.5L844.8 1042.8L844.4 1043.1L843.8 1043.2L842.3 1042.3ZM407.2 564.1L407.5 563.5L410.4 563.7L410.5 564.1L408.3 566.9ZM235.7 693.3L233.4 694.2L233.2 694.1L233.4 692.1L234.6 691.2L234.8 691.2ZM131 93L128.4 86.6L131.3 83L136.2 90.1ZM894.6 1120.3L896.5 1118.1L896.7 1118.3L896.6 1118.5L897.1 1119.3ZM11 798.2L11.4 801.6L7.7 802.6L7.5 797.2ZM770.4 17.4L770.7 17.1L771.6 17.9L771.5 18.2L771.5 18.4L770.2 17.8ZM822.7 53.4L819.8 55.8L818.5 53.6L820.9 51.2ZM538.1 209.1L539.2 209.4L537.2 210.5L537.5 210.4ZM525.5 728.9L523.6 725.8L525.7 721.9L528.1 725.1ZM949 648.5L946.6 648.7L946.9 646.9L948.2 647.1ZM189.3 903.5L185.6 900.5L187.5 897.7L191.1 900.4ZM949.5 393L952.6 391.9L952.5 392.2L952.4 392.5L952.9 393.5L952.1 395ZM679 1078.3L682.8 1074.3L686.6 1076.9L683.5 1081.2ZM620.1 140.3L617.7 138.2L620.4 136.4L622.6 138.2ZM88.3 203.6L87.3 204.4L87.2 204.7L86.3 204L87.2 202.8ZM763.7 212.3L763.6 212L761.9 211.8L763.8 208.5L763.9 208.6ZM167 255.9L164.2 256L163.8 255.8L163.7 255.1L166 254ZM763.7 307.2L768.7 316.2L758.7 321.7L756.8 311.9ZM930 451.7L920.5 447.4L922.6 437.8L931.9 444.8Z'/%3E%3Cpath fill='rgb(238,229,210)' stroke='rgb(238,229,210)' stroke-width='1.2' stroke-linejoin='round' opacity='.6' d='M54.6 749.8L55.1 750.2L56 750.9L52.6 751.7ZM111.9 340.2L110.4 338.5L110.4 338.3L110.8 338.1ZM707.8 706.3L701.8 709.2L698.6 700.7L707.5 698.7ZM626.7 1110.6L629.6 1112L627.5 1114.9L624.9 1113.7ZM10.6 962.6L9.5 965.9L9.3 965.9L7.4 964.6ZM961.2 846L959.9 847.9L959.5 848L958.5 847.8L958.5 846.9ZM590.4 114.8L586.7 111.6L588.5 108.7L592 110.7ZM872 1091L880.3 1085.2L884.2 1095.5L873.1 1098.3ZM619.9 42.3L620 40.3L622.4 43.8L620.9 43.5ZM113 224.5L113 224.8L111.4 224.9L111.2 224.5L110.5 222L111.9 222ZM385.4 764.1L385 765.1L383.1 765L382.7 764.3ZM859.9 437.7L859.9 438.1L859.1 435.6L860.2 437.2L860.2 437.7ZM840.7 71.8L841.8 72.2L841.8 72.4L841.7 74.2L838.9 73.2ZM297.1 1105.9L296.6 1105.3L298.8 1104.4L300.1 1104.9L301.2 1105.3ZM50.3 292.1L48.6 292L49.8 289.1L49.8 289.6L50.8 289.1ZM964.1 350.7L962.1 350.8L962.1 351.1L960.7 350.7L963.9 348.5ZM626.3 310.5L626.2 310.4L623.8 307.1L624.3 306.9L626.5 306.5ZM639.7 221.1L633.9 223.4L631 215.2L636.8 213.2ZM969.8 240.6L969.8 240.3L971.1 240.6L971.1 240.5L970.6 240.8ZM607.3 65.5L606.9 65L606.7 64.2L606.6 61.2ZM670.5 947.9L664.4 945.1L664.1 941.3L671.3 942.6ZM670.1 956.4L668.1 952.7L669.1 949.8L672.1 953.6ZM97.9 887.9L100.8 883.2L103.5 885.2L102.1 889.2ZM552.7 352.7L552.9 352.5L552.4 354.9L552 354.3L552 353.9ZM92.3 243.8L92.3 243.6L93.5 243.9L93.6 244.2L93.2 244.4ZM609.4 191.3L604.5 195.5L596.9 189.9L605.2 183.3ZM646.6 111.1L645.6 109.6L646 109.2L646.9 109ZM976.6 444L977.8 444.1L976.3 446.5L976 444.6ZM853.7 813.9L857.8 819.3L850.2 824.1L844.4 817.7ZM225.7 1090.9L224.6 1091.2L224.6 1090.4L224.7 1088.2L225.3 1087.9ZM195.4 893.9L194 898.7L190.8 897.7L190.2 892.7ZM870.2 486.5L862 488.7L859.4 479.8L864.4 472.6ZM729.3 49.8L727 52.7L723.9 51.4L725.6 47.6ZM0.2 1017.1L0.1 1017.2L0.1 1015.7L-0.2 1015L0.3 1015.2L1.5 1013.7ZM612.2 44.8L616.3 37.5L625.3 42.3L620.3 51.9ZM199.5 734.8L194.2 731.7L197.7 725.8L203.4 727.7ZM728.7 211.6L729 210.6L729.1 210.6L729.8 211ZM19.6 1074.4L19 1082.8L10.9 1081.5L10.3 1072.2ZM110.8 154.9L106.9 156.5L107.3 151.9L111.6 150.4ZM293.2 800.1L292.4 800.2L292.3 800.7L291.9 800.9L290.5 798.1L291.8 797.8ZM815.1 686.2L808.3 689.1L808.7 678.7L815.1 677.1ZM991.6 211.4L993.7 211.2L994.7 212.5L995.2 212.7L994.3 213.5ZM630.1 142.7L629.2 141.1L629.6 141L629.6 140.9L631.2 139.9ZM946.5 154.4L946.9 155.7L946.3 157.1L945.9 157.3ZM80.7 616.8L81.2 616L83.1 615.5L81 618.3L80.3 618.1ZM593.2 222L590.3 220.2L591.9 216.8L594.9 220ZM859.9 57.2L858.4 55.2L857.7 54.4L857.6 54L858.4 52.3L861.6 55ZM820.6 25L818.5 21.2L821.1 18.9L824.9 22.6ZM95.2 975.4L91.6 976.6L89.4 973.4L93.4 972.5ZM886.4 222L893.6 219.4L895.1 230.1L886.1 228.9ZM190.1 715.9L193 723L186.1 723.7L183.8 717.3ZM45.6 272.9L51.6 276.3L49.6 284.7L41.5 285.6ZM520.1 1054.5L519.7 1055.4L519.7 1055.5L519.3 1055.2L519.2 1054.5L519.7 1054ZM605.5 103.5L603.7 102.6L605 101.2L605.3 101.8L605.6 101.8ZM964.6 1039L962.6 1038.6L962.4 1038.8L965.6 1036L965.7 1037ZM703.7 318.5L707.2 312.2L715.1 315.7L710.2 320.7ZM258.5 820.5L258.4 814.5L262.7 814.6L263.4 822.7ZM917.3 329.3L916.2 328.5L916.4 326.9L916.8 326.8L916.9 326.6L919 327.2ZM583.8 78.7L583.9 78.7L583.9 79.1L584.1 79L583.8 79.8ZM993.6 163.7L993.8 162.8L995.5 163.9L994.2 164.3ZM710.5 952L720.7 945.7L728 951L722.3 957.7ZM684.8 1079.3L684.3 1079.8L683.4 1079.9L683.1 1078.5L683.3 1078.3L683.6 1078.2ZM621.3 1132.7L624.3 1133.7L622.8 1137.2L619.9 1135.7Z'/%3E%3Cpath fill='rgb(8,5,3)' stroke='rgb(8,5,3)' stroke-width='1.2' stroke-linejoin='round' opacity='.6' d='M31.4 220.4L32.4 218.5L33.8 220.1L32.1 221.1ZM444.1 163.1L450.8 164.1L451.7 172.8L442.4 171.9ZM199.1 596.1L189.5 597L187 587.3L194 584.2ZM617.7 47.4L617.6 46.5L618 46.4L618.1 47.2ZM29.8 179.2L31.7 179.5L31.7 179.6L31.4 180.5L31.2 180.4L30.7 180.5ZM151.1 654.6L150.6 649.9L154.1 649.9L154.5 653.8ZM672.7 101.4L670.6 96.4L676.7 94.6L677.8 99.3ZM165.9 188.6L159 180.5L165.6 176.3L172.5 182ZM33.8 245.8L38.1 241.7L41.5 244.7L36.9 249.6ZM480.6 680.3L480.6 680.3L479.7 681.4L477.4 678.1L478 677.8ZM815.1 661.5L815 661.5L811.9 662.8L811.5 663L810.6 660.6ZM962.2 227.3L963.4 227.6L964.4 228.8L964.8 229.5L964.3 229.7L963.7 230.4ZM699.2 4L699 4.2L698.9 4.6L698.7 4.5L697.9 3.7L698.7 3.3ZM469.8 994.9L472.6 1002.2L467.2 1008.5L462.2 1001.3ZM825 140.4L826.6 138.4L831.1 140.2L830.6 142.7ZM755.7 309.6L757.1 310.7L756.9 311.3L754.9 311.7L755.2 309.6ZM560.4 117L560.1 116L561 115.6L561.2 115.6L561.4 115.9L561.3 116ZM20.1 172.3L21.5 173.7L19.5 176.4L18.6 172.9ZM335.6 776L336.8 776L338.9 776.7L333.9 778.6ZM219.2 878.4L213.1 875.4L217.4 865.9L225 870.4ZM392.6 802.6L393.5 803.6L393.5 806L392.3 807.1L392.1 806.7ZM913.5 1139.5L913.1 1138.8L914.6 1137.2L915.5 1137.4L916 1137.1L916.8 1138.1ZM679.1 252.1L678.1 251.9L678 250.1L679.2 250.2L679.6 250.8ZM819.6 77.8L810.3 75.7L813.2 69L822.8 71.1ZM33.4 304.7L31.8 302L33.1 301L34.7 301.3L35.3 303.1L34 304.3ZM931.7 257L931.5 257L931.3 257.1L931.2 256.7L932.3 255.6ZM171.5 836.3L172.4 835.2L172.2 836.7L172 836.7ZM56.5 227.2L52.8 228.8L52.8 225.4L56.6 224.4ZM709.8 1142.9L701 1145.1L702 1136.7L708.2 1135.6ZM906.3 14.4L896.2 13.1L893.9 4.3L908.4 6.3ZM954.2 257.3L956.7 257.4L956.2 260.2L954.8 260.3ZM25.7 124.1L25.9 124.6L25.5 124.9L24.7 123.5ZM555.9 128.5L559 128L558.8 131.2L556.1 132.1ZM486 127.5L485.2 126.7L485.7 126.2L486 126L486.2 125.2L489 123.2ZM582.9 878.2L584 878.3L584 878.1L584.1 878.1L585.1 880.4ZM627.8 164.4L623 166.9L619.6 161.2L625.5 159ZM413.8 988.1L411.7 992.7L405.6 991.1L409.6 985Z'/%3E%3Cpath fill='rgb(8,5,3)' stroke='rgb(8,5,3)' stroke-width='1.2' stroke-linejoin='round' opacity='.9' d='M649 1082L646.4 1083.2L644.3 1080.4L646.9 1078.7ZM482.6 427.3L480.8 425.7L482 424.7L483.4 424.8L484 425.5ZM536.5 201.8L531.1 207.8L523.1 200.3L528.2 194.6ZM574.4 244.3L577.9 244.7L577.1 248.1L573.9 247ZM99.4 142.7L107.4 137.1L111.5 143.8L102.7 149.1ZM849.7 61.6L850.3 62.6L850.1 63.4L847.8 62.1ZM810.8 828.3L813.3 825.4L817.9 830.7L814.9 831.9ZM996.3 354.3L995.6 353.9L995.1 353.4L995.3 352.9L998.3 353.9ZM392.7 370.4L393.5 373.8L390 374.3L390 370.2ZM911.6 928.1L911.9 928.9L911.6 929.5L911 930.1L908.7 929.6ZM257.4 421.1L256.7 422.9L255.7 423.4L255.7 423.4ZM203.3 682L207.4 680.5L210.5 683.6L207.8 685.8ZM383.3 923.7L384.2 923.5L384.4 923.4L384.6 923.7ZM675.8 12L675.2 11.3L678.7 10.1L677.2 10.9ZM903.1 242L904.4 247L895.3 247L895.1 241.6ZM122.8 335.6L123.3 334.1L126.4 334.2L126.4 335.9ZM604 312.9L600.1 309.8L603.5 304.5L608.8 307.2ZM725.3 453.1L717.5 460.3L714 452.5L721.1 447.7ZM175.2 713.4L175.9 712.9L176.3 713.1L176.6 713.3L176.2 714.2L176 714.3ZM898 47.8L898.2 47.2L900 47.2L901 50ZM996.7 44.7L999.3 45.5L998.5 46.1L998.2 46.9L997.6 46.6ZM332.7 1022.2L332.9 1022.2L333.1 1022L333.8 1022.7L333.6 1023.2ZM98.6 813L98.2 813.4L97.6 813.2L97.3 812.4L98.8 812.2ZM504.4 132.4L505.1 130.6L505.6 131.2L505.8 131.6L505.5 131.7L505.4 132.4ZM974.5 299.1L976.2 302.4L973.1 305.3L971.1 301.6ZM650 34.8L646.8 35.5L646 32.5L650.7 31.6ZM519.2 1136.5L514.4 1145.6L506.1 1143.4L511.4 1134.4ZM854.3 104.3L853.8 104.3L853.6 104L853.3 103.6L854.8 104ZM342.7 97.7L342.5 97.7L342.2 96.7L342.4 96.4ZM833.8 1092.3L835.6 1091.6L836.1 1091.7L837.4 1092.7ZM118 821.3L117.6 820.8L117 817.6L118.6 817.7ZM155.9 634.7L153.9 636.5L153.6 635.8L153.4 633.8L153.5 633.2L154 633.5ZM264.4 897.1L268.2 897.7L267.2 900.4L264 900.4ZM659.7 110.2L658.6 109.8L658.1 108L659 107.8L659.8 107.9L660.9 109.8ZM841.4 105.9L844.1 108.3L841.7 111.8L837.7 110.2ZM274 221.2L279 221.3L278.8 224.1L275.1 224.4ZM904.9 663L906 663.3L906.9 665.8L906.1 666.4ZM237 160.7L230.4 156.6L234.7 150.6L238 153.5ZM22.3 524.5L22.7 520.6L26 521.6L26.9 524.9ZM540.5 911.9L545 912.8L543.8 915.2L540 914.5ZM20 110L22.8 113.4L17.2 116.1L14.1 112.1ZM808.8 1082.5L808.6 1082.5L808.4 1082.6L808.3 1081.8L809.2 1082.4ZM115.4 865L117.6 861.7L119.2 864.2L116.9 867.1ZM947.1 258L946.7 258L946.4 257.8L946.7 256.6ZM804.2 834.8L801.8 842.7L797.3 841.2L797.1 834.3ZM677.5 1108.3L670.8 1099.9L679 1096.1L682.9 1103.6ZM357.7 333.6L357 334.3L355.7 332.2L355.8 331.9ZM261.8 720.4L259.7 722.6L258.5 720.1L258.3 719.9L258.7 718.8L260.2 718.8ZM194.9 307.6L191.1 305.3L195.2 303.2L197.4 306.1ZM794.8 231.6L790.3 232.7L789.9 232.7L792.4 230.6L793 230.8ZM550.4 195.4L549.6 196L549.4 194.8L550.1 194.4Z'/%3E%3Cpath fill='rgb(8,5,3)' stroke='rgb(8,5,3)' stroke-width='1.2' stroke-linejoin='round' opacity='.35' d='M536.3 103.8L536.7 103.7L537 103.7L537.4 104.8L537.4 105.1L537.2 105.1ZM547.7 618.8L557.7 624.5L552.1 630.8L545.5 624.9ZM478.5 383.6L478.5 382.9L478.8 381.9L480.6 381.4L481.3 382ZM734.8 939.1L731.5 948.1L724.2 951.2L724.2 940.8ZM0.9 816.2L-1.6 814.1L2 812.9L1.9 813.3ZM774.5 745.1L775.1 745.1L776.3 746.3L776.2 746.9L775 747.8ZM82.6 687.8L83.2 686.9L84.7 688.8L83.7 689.7L83.1 689.4ZM595.1 257L595.4 248L605 249.6L602 258.4ZM410.8 405.9L411.2 405.8L413.8 407.3L412.6 407.7L411.5 407.4ZM492.5 869.5L491.1 869.5L491.1 868.8L492 868L492.5 867.9ZM51.5 337L46.8 338.2L44.1 336L48.5 334.5ZM380.6 105.5L390.5 102.1L393.9 111.2L386.8 113.7ZM4.3 283.2L5.7 290.5L-1 289.6L-2.2 281.9ZM43.8 907.9L42.2 907.9L40.9 906.2L42.4 905L44.1 906.5ZM98.1 835L98 835L97.2 835.5L95.5 834ZM939.4 262.3L938.9 262.1L938.7 261.5L938.9 260.3L940.1 260.3ZM982.3 684L983.4 683.8L983 686.4L981.7 685.8L981.3 685.6ZM466.5 357.8L466.6 356.9L467.3 357L466.9 358.5L466.7 358.2L466.6 358.2ZM925.7 135.2L926.7 136.4L926.7 136.8L927 137.9L926.7 138.5L927.1 139ZM952 256L950.4 254.2L951.1 254.4L951.3 255.2ZM905.2 533.6L902.7 532L903.2 531.4L904.9 531.7ZM92.1 373.2L91.9 373.3L90.1 375.1L89.3 374.1ZM978.8 107.3L977.2 107.9L977.2 107.4L977 106ZM805.3 28.8L804 27.4L804.4 26.8L805 26.4L806.2 26L806.8 28.6ZM83.7 324.2L83.7 329.4L80.9 332.1L78.5 327.1ZM911 124.6L911.1 127.8L907.8 128.5L907 124.4ZM535.8 13.3L534.1 13.2L533.8 12.5L536 11.6L536 12.4L536.4 12.8ZM971.3 294.7L971.4 291.6L974.3 291.6L974.9 295.2ZM865 37.7L865.5 38.7L865.3 39.6L863.4 40.3L863.4 39.4ZM905.7 1136.4L907.3 1137.3L908 1138.5L904.3 1138.6L905 1136.6ZM176 902.2L177.1 902.8L177.3 903L176.9 903.9ZM837.9 798L838.6 794.8L840.4 795L839.4 798.3ZM639.6 1074.1L647.2 1080.5L645.8 1086.3L636.9 1081.3ZM966.1 204.7L978.6 205.1L975.4 212L964.1 214ZM535.6 329.9L535.6 329.9L535.7 329.9L536 330L536.5 330.7Z'/%3E%3C/svg%3E");
+  --film-chips-photo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='760'%3E%3Cpath fill='rgb(238,229,210)' stroke='rgb(238,229,210)' stroke-width='1.2' stroke-linejoin='round' opacity='.9' d='M282.5 616.9L283 616.9L283.4 617L283.4 617.1L283.6 617.6L283.3 618ZM120.6 69.8L113.3 65.3L116.3 56.7L125.3 61.9ZM21.8 443.3L23 446.2L23 446L22.9 445.9L22.6 446L21.6 445.2ZM693.2 413.8L692.5 401.5L701.2 401.8L700.2 414.1ZM624.1 228.2L624.3 228.4L624.2 228.5L622.1 227.5ZM498.5 139.7L497.2 140.3L496.5 140.4L496.7 139.7L499.8 138.2L499.1 139.7ZM227.9 669.7L229.6 670.1L229.8 670.9L228.7 671.7L228.7 671.6L227.9 671.6ZM31.9 522.3L31.5 521.1L31.9 520.2L33.7 520.1L33.4 522.4L32.7 522.6ZM35.7 381.7L34.5 381.4L34.6 377.7L38 380ZM99.3 398.5L99 397.9L99.2 397.8L100.1 396.7ZM128.5 6.2L128.7 6.3L127.3 5.6L127.5 5.9ZM52.4 461.3L51.6 459.2L53.6 459.7L54.1 459.8ZM454.6 334.7L456.5 334.4L456.6 334.5L456.1 336.2L454.3 336.2L454.3 334.6ZM281.6 718.8L281.7 719L279.6 718.8L280.5 716.7ZM686.2 255.1L695.4 248.1L695.5 259.2L686.4 263.9ZM705.2 302.9L705.5 303.1L706.2 303.2L705.6 305.6ZM335.9 341.5L333.8 340.1L333.8 340.1L333.2 339.8L336.1 338.4ZM234.3 662.4L234.1 661.8L237.6 663.6L236.9 664.2ZM45.1 265.1L48.5 264L49 267.8L46.7 269.6ZM298.6 637.2L298.9 637.3L298.7 638.1L298 638.7L297 639.4L297.1 638.9ZM13.4 120.1L13.5 118.6L14.8 119.3L14.8 119.7ZM29.4 406.1L29.1 406L29 405.1L31.1 404.9ZM250.2 491.9L250.8 490.4L251.1 490.3L251.3 490.7L251.4 491.8L251.1 491.9ZM39.4 521.5L36.5 517.9L40.7 515.9L42 520.1ZM78.9 440.6L70.4 448L64.9 442.3L74.1 433.7ZM84.2 380.6L85.5 379.7L86.7 380.6L87.3 381.6L87 381.7ZM183 730.2L185.2 732.4L184.9 733.5L182.9 734.9ZM343.9 120.9L344.8 129.7L334.5 131.4L332.6 124.6ZM594.1 252.7L594.3 251.3L596.2 250.4L597 252.8ZM237.2 466.8L235.1 464.3L238.9 463.2L239.5 466.1Z'/%3E%3Cpath fill='rgb(238,229,210)' stroke='rgb(238,229,210)' stroke-width='1.2' stroke-linejoin='round' opacity='.6' d='M308.1 187L308.3 183.4L311.1 182.4L312.1 186.1ZM363 519L363.7 519L364.1 521L363.7 520.9L363.6 520.9ZM102 444.4L101.1 445.1L100.7 443.8L102.2 443ZM135.7 183.4L142 177L146.6 183.3L140.4 188.5ZM37.4 385.1L30.8 391.8L23.7 384.8L33.1 380ZM298 140.8L297.8 140.8L297.6 140.6L297 139.9L299.2 138.5ZM399.3 208.6L402.5 211.3L398.4 214.8L395.7 211.5ZM235.8 531.6L236.7 530.4L238 530.9L238.4 531.8L237.4 533.1L235.6 532.4ZM609 94L602.6 96L600.3 88.7L606.9 88.1ZM592.6 512.8L592.8 512.5L593.1 512.4L593.8 512.1L595.1 513.6L594.2 515ZM522.1 338.4L521.9 350.6L513.5 346.8L511.4 337.7ZM328.2 534L334.3 535.5L334.4 543.1L324.9 543.8ZM336.8 591.6L333.3 591.4L333.2 588.1L337.8 589.1ZM112.2 273.5L113.3 272.6L113.2 273.4L112.9 273.6ZM379.4 643.3L385 653.8L381.9 660.8L373.5 648.8ZM175.2 134.3L178.3 136L174 138.7L172.3 136.6ZM204.2 268.4L204.6 268.3L204.7 269.4L204.6 269.4L203.8 268.9ZM456.1 526.8L455.1 527.8L453.9 528.7L453.7 528L452.9 527.2L452.7 527.1ZM161.6 96.5L167.3 96L169.4 100.6L163.1 101.4ZM236.9 284.1L236.8 284.2L235.2 284.3L235.8 283.7ZM253.1 423.4L249.3 417.9L253.7 414.9L257.2 420ZM426.1 490.6L425.5 495.1L419.7 493.7L420 489.2ZM351.4 13.8L349.2 17.3L344.6 16.5L346.7 11.8ZM451.6 511.5L453.7 512.5L453.6 514.9L451.6 514.5ZM689.1 421.9L688.7 422.4L686.7 421.8L686.8 420.9ZM329.8 565.6L331.8 563.9L331.7 564.5L330.4 565.5ZM194.1 142.9L194.1 142.9L194.3 142.8L194.8 142.4L195.2 142.6ZM366.9 586L367.4 585.6L367.8 586.5L367.5 586.7L366.8 586.7Z'/%3E%3Cpath fill='rgb(238,229,210)' stroke='rgb(238,229,210)' stroke-width='1.2' stroke-linejoin='round' opacity='.35' d='M678.1 360.7L678.4 359L680.4 358.6L681.8 358.7ZM21.8 370L21.4 369.7L21.4 369.1L21.3 368.8L21.8 368.6L22.1 368.7ZM35.7 407.3L33.4 404.9L34 403.9L34.5 404L34.7 404.2L35.7 404.9ZM315.9 210.7L308.5 214.4L301.2 209.7L311.6 202.7ZM264.7 274.9L263.7 275.8L263.4 275.6L262.1 275ZM78.1 52L76.5 52.1L76.2 51.9L75.9 51.7L78 51ZM385 83.1L385 83L385.3 82.9L386.8 83.4L386.5 83.8L385.6 84.3ZM140.3 142.7L141.1 144.1L140.8 144.5L140.7 144L140.1 144ZM256.5 306.1L256.5 305.2L257.5 304.8L258.2 305.1L258.5 304.9L258.5 306.9ZM311.9 753.3L311.2 747.4L314.5 746.7L316 751.2ZM103.9 722.7L101.5 723.2L101 718.2L104.2 718.5ZM329.9 632.9L329.7 632.6L330.7 631.7L330.7 633.2ZM531.6 49.4L531.8 50.7L531.3 51.3L530.5 52.2L529.6 51.7ZM328.1 394.3L327.7 391.1L331.1 392.1L331.1 394.9ZM38.6 381.3L38.6 381.5L39 381.6L38.9 382L37.7 382ZM349.7 194.2L349.4 198.6L345.6 197.2L346.1 193.4ZM100.2 355.3L100.3 356.4L99.5 356.4L99.3 356.4ZM327.2 633.1L324.5 637.2L322 632.8L325.7 630.2ZM248.2 127.1L246.2 130.2L246.1 130.5L243.9 128.8ZM5.8 401.6L11.4 402.6L7.1 407L4 406.2ZM273.6 620.9L277.4 622.2L277.9 627.4L273.9 626.4ZM338.3 633.5L338.9 634.2L336.4 636.2L335.3 635.5ZM374.5 149.1L371.6 152.9L368.5 148.8L370.6 146.4Z'/%3E%3Cpath fill='rgb(8,5,3)' stroke='rgb(8,5,3)' stroke-width='1.2' stroke-linejoin='round' opacity='.35' d='M543.9 463.9L543.6 463.9L544.2 462.5L544.6 463.2ZM23.1 393.6L27.6 391.7L29.6 394.9L25.8 396.9ZM664.9 270.5L664.8 270.6L665.4 270.8L665.2 271.5L665 271.7L663.8 271.8ZM145.3 328.6L143.7 320.3L149.3 319L150.6 326.4ZM724.6 390.2L718.5 392.5L714.6 382.9L720.5 379.9ZM371.9 87.1L366.9 86.9L366 82.4L370.2 79.4ZM141.4 379.8L141.1 379.4L140.9 377.5L141.4 376.7L142.9 378.6ZM341.5 27L338.1 23.9L340.5 21.6L343.8 25.5ZM457.5 131.5L457.3 131.7L455.5 132.5L455.4 131.1ZM248 695.5L247.6 694.4L248.5 693.6L250.3 693.7L249.3 695.3L249.2 695.4ZM153.7 438.3L149.8 434.6L151.7 432.5L155.6 435.8ZM75.1 388.6L75.1 388L75.3 387.5L75.5 387.6L76 388.3ZM46.8 376.1L40.7 371.7L47.7 368.1L51.6 372.8ZM349.2 19.1L348.4 19.2L346.7 20.7L345.8 20.7ZM675.6 516.6L676.7 518L676.6 518.3L676 518.7L675.6 518.6ZM234 135.9L227.1 136.9L226.6 129.4L231.8 130.3ZM9.1 401.1L10.9 402.1L11 403.1L10.7 403.4L9.1 403.9L8 403ZM405.1 504.7L398.8 502.2L400.7 495.5L406.9 500ZM300.6 33.3L292.5 34.5L287.8 26.4L296.8 23.8ZM529 33.4L532.4 34.5L530.8 36.7L527.6 36.9Z'/%3E%3Cpath fill='rgb(8,5,3)' stroke='rgb(8,5,3)' stroke-width='1.2' stroke-linejoin='round' opacity='.6' d='M49.5 366L48.7 366.2L48.8 366.5L47.8 365.8L48.8 363.8ZM338.6 696.5L338.8 696.5L339 697.5L336 697.2ZM630.5 435.9L628.1 440.6L621.8 440.2L622.2 435.5ZM457.2 143L459.1 140.8L461.3 141.9L459.9 144.5ZM510.8 695L510.2 695.9L509.7 695.6L510.6 694.5ZM475.7 111L476.3 110.5L477.3 110.6L478.5 110.4L478 114.7L475.6 113.7ZM47.3 422L54.7 421.8L56.9 429.4L49.8 434.8ZM96.7 564.7L94.5 572.9L89.2 572L92.2 563.9ZM212 140L212.4 139.6L214.8 139.9L215.3 141.4ZM373.9 231.2L368.9 229L372.6 222.7L377.8 224.1ZM338.5 70.2L340.2 68.1L340.3 69.9L339.1 70.5ZM80.5 392.1L89.4 388.6L89.3 402L81.7 405.5ZM482.6 633.8L483.2 636.8L481 635.7L481.1 634.8L482 633.7ZM191.2 101.1L187.7 98.8L190.2 95.2L193.4 98.6ZM520.4 702.1L523.4 700.9L523.1 704.9L520.9 705.4ZM522.7 754.7L523.7 750.7L528.5 751.8L526.8 756ZM616 386.6L615.8 386.9L615.1 389.3L614.3 389.5L614.1 389.3Z'/%3E%3Cpath fill='rgb(8,5,3)' stroke='rgb(8,5,3)' stroke-width='1.2' stroke-linejoin='round' opacity='.9' d='M382.9 179.8L382.5 180.1L381 180.6L381.3 178.9ZM83.7 93.3L79.8 95.9L75.5 92.2L80.2 88.1ZM340.3 675.6L342.2 674.8L342.5 675.2L342.5 675.4ZM700.6 434.4L698.4 440.5L693.5 438.6L695.7 433.7ZM235.3 681.8L235.3 681.9L235.3 682.7L234.3 682.9L234.1 682.1ZM376.7 751.6L377.2 752.3L372.8 752.7L372.7 751.9ZM84.6 575.7L85.8 575.5L86.5 576.2L87.2 576.4L85.7 578L85.1 578.2ZM423.9 333.7L428.9 326.5L434.3 336.8L429.6 342.4ZM200.1 141.3L200.3 142.3L200 142.4L199.9 142L199.9 141.9ZM406.2 174.4L405.4 172.1L406.2 172.1L407.7 172.8L407.6 173.4L407.7 173.9ZM102.9 451.1L102.3 452.8L101.9 452.8L101.6 453.3L100.9 451.1ZM499 111.3L499.4 112.1L497.7 113.5L497.5 113.3L496.6 113.1L496.6 112.6ZM370.6 332.5L370.3 332L369.7 331.6L370 330L370.5 329.4L370.6 329.3ZM334.1 316.4L333 312.8L336.4 310.3L339.5 314.9ZM669.6 446.6L668.7 446.6L668.7 446.3L669.2 445.2L669.2 445.3ZM30.7 388.8L33.3 391.3L28.7 394L27.2 389.8ZM167.4 328.7L163.1 332.6L160.3 330L163.9 325.9ZM189.5 635.1L192.5 639.3L188.8 642.8L186.4 637.7ZM411.1 389.9L411.7 390.3L411.7 390.6L409.1 392.5Z'/%3E%3C/svg%3E");
+  --film-scratches: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1300'%3E%3Cpath stroke='rgb(232,222,200)' opacity='.12' stroke-width='.5' fill='none' d='M201.2 1096l-1.6 677.4M505.4 -56l-1.3 525.8M580.1 968.3l2 590.8M575 613.2l1.6 568.1M32.1 204.6l-2.2 117.8M506.1 832.9l1.8 835.1M511.5 549.4l1.4 556.2M569.6 856.4l0.8 127.9'/%3E%3Cpath stroke='rgb(232,222,200)' opacity='.35' stroke-width='.5' fill='none' d='M198.7 901.7l-1.9 60.3M514.9 324.6l-1.8 753.7M582.3 409.5l1.5 631.1M575.8 376.5l0.3 945.8M579.9 807.1l-1.2 887.6M582.3 360.3l1.3 117.6M21.9 427.2l0.6 609M565.1 -236.1l1 959.5'/%3E%3Cpath stroke='rgb(232,222,200)' opacity='.22' stroke-width='.8' fill='none' d='M220.5 -127.5l1.9 832.1M206.6 901.8l1.5 988.8M212 917.8l-0.4 599.8M507 56.1l-1.2 557.9M518 736.9l-0.4 191.4M577.7 522.1l1.2 949.5M35.6 -80l0.2 168.5M30.7 -89.3l2.5 341.5M579.5 -122.3l1.5 132.1'/%3E%3Cpath stroke='rgb(232,222,200)' opacity='.35' stroke-width='.8' fill='none' d='M504.4 1018.6l2.4 836.2M506.6 834.4l-0.3 162.4M502.3 1195.4l-1.8 73.6M591.3 -193.6l-2.3 738.8M568.1 204l1.5 294.9M571.5 674.1l2 76.4M568.9 -93.2l0.3 779.5'/%3E%3Cpath stroke='rgb(232,222,200)' opacity='.12' stroke-width='.8' fill='none' d='M500 -49.6l-0.3 713.6M586 1068.5l-0.9 66.1M574.9 188.3l-0.7 235.9M574.8 441.2l-0.6 1031.4M54.6 874l1.1 138.2M504.7 -173.3l2.4 471.8M561.7 1077.9l-1.2 1004.9'/%3E%3Cpath stroke='rgb(232,222,200)' opacity='.22' stroke-width='.5' fill='none' d='M591 746.3l-1.9 561.9M40.2 710.5l1.1 871.5M569.7 -46.6l-0.1 512.4M565 1152.8l-0.7 49.5'/%3E%3Cpath stroke='rgb(6,4,2)' opacity='.12' stroke-width='.8' fill='none' d='M417.5 1087.2l1.6 143.1M429 -192l-1.9 570.4M211.5 570.2l-1.4 309M213.8 881.9l1.3 462.2'/%3E%3Cpath stroke='rgb(6,4,2)' opacity='.22' stroke-width='.8' fill='none' d='M420.2 -207.9l-0.7 159.6M222.3 389.2l1.3 1033.2M213.6 1147.2l-1.5 572.1M89.7 691.7l1.4 546.7M86 806.5l-2.1 409.1M95.6 -135.3l-1.8 247.6'/%3E%3Cpath stroke='rgb(6,4,2)' opacity='.35' stroke-width='.5' fill='none' d='M429.8 893.9l2 941.4M214.7 -52.6l2 111.5M85.7 802.9l0.8 758M68.3 141.2l1.1 164.9M84.9 413.1l-2.4 597.1'/%3E%3Cpath stroke='rgb(6,4,2)' opacity='.22' stroke-width='.5' fill='none' d='M435.1 -120.1l-2.1 971.2M222 1037l2 59.3M214.7 74.3l0.7 782.8M217.3 233.5l0.4 539M75.3 -219.1l-0.6 750.2'/%3E%3Cpath stroke='rgb(6,4,2)' opacity='.12' stroke-width='.5' fill='none' d='M215.6 1085.1l1.7 174.8M214.6 688.7l2.5 559.9M92.9 562.5l-0.6 313.3'/%3E%3Cpath stroke='rgb(6,4,2)' opacity='.35' stroke-width='.8' fill='none' d='M83.8 641.8l1.5 606.8M73 909.4l2.3 692.6'/%3E%3C/svg%3E");
+  --film-grime: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='860' height='1200' viewBox='0 0 860 1200' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-opacity='1'/%3E%3Cstop offset='.16' stop-opacity='.75'/%3E%3Cstop offset='.32' stop-opacity='.3'/%3E%3Cstop offset='.5' stop-opacity='.18'/%3E%3Cstop offset='.68' stop-opacity='.3'/%3E%3Cstop offset='.84' stop-opacity='.75'/%3E%3Cstop offset='1' stop-opacity='1'/%3E%3C/linearGradient%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011 .009' numOctaves='6' seed='4' stitchTiles='stitch' result='t'/%3E%3CfeColorMatrix in='t' type='matrix' values='0 0 0 0 .02  0 0 0 0 .014  0 0 0 0 .008  -7.5 0 0 0 3.85' result='a'/%3E%3CfeComposite in='a' in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23g)' filter='url(%23f)'/%3E%3C/svg%3E");
+  --film-grit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='31' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.93  0 0 0 0 0.9  0 0 0 0 0.82  22 0 0 0 -18.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --film-grit-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='57' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.02  0 0 0 0 0.015  0 0 0 0 0.01  -22 0 0 0 3.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --film-table: 186 156 110;          /* light-table glow colour */
+  --film-frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .88  0 0 0 .22 -.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --film-perf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='110'%3E%3Crect x='24' y='14' width='50' height='82' rx='7'/%3E%3Ccircle cx='8' cy='11' r='1.8'/%3E%3Ccircle cx='8' cy='33' r='1.8'/%3E%3Ccircle cx='8' cy='55' r='1.8'/%3E%3Ccircle cx='8' cy='77' r='1.8'/%3E%3Ccircle cx='8' cy='99' r='1.8'/%3E%3C/svg%3E");
+}
+
+/* Page background: a dim, warm light table the strip lies on. Brightest
+   behind the strip, falling off to dark at the screen edges, with a faint
+   frosted-glass texture. Fixed, so the glow stays put while scrolling.
+   (The cream sprocket holes read as this light shining through.) */
+body { background: transparent !important; }  /* let html's background show */
+html {
+  background-color: rgb(20 14 9);
+  background-image:
+    var(--film-frost),
+    radial-gradient(ellipse 60% 85% at 50% 45%,
+      rgb(var(--film-table) / 1) 0%,
+      rgb(var(--film-table) / 0.82) 30%,
+      rgb(var(--film-table) / 0.45) 60%,
+      rgb(var(--film-table) / 0.12) 85%,
+      transparent 100%);
+  background-size: 220px, 100% 100%;
+  background-attachment: fixed;
+}
+
+/* The wrapper around <main> and the footer is the strip. It is pulled up
+   under the fixed header so the film appears to run beneath the bar. */
+body > div:has(> #main-content) {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: var(--film-width);
+  margin: -148px auto 0;            /* = theme header spacer height */
+  padding: 6rem calc(var(--film-edge) + 1.5rem) 0;
+  background-color: rgb(24 17 11);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 0 28px 4px rgb(0 0 0 / 0.55);
+  background-image:
+    var(--film-chips),
+    var(--film-grit),
+    var(--film-grit-dark),
+    var(--film-scratches),
+    var(--film-grime),
+    var(--film-dirt),
+    /* darker, more worn edges; warmer brown towards the middle */
+    linear-gradient(to right,
+      rgb(6 4 3) 0, rgb(14 10 7) var(--film-edge),
+      rgb(46 33 21 / 0.9) 30%, rgb(58 42 26 / 0.85) 50%, rgb(46 33 21 / 0.9) 70%,
+      rgb(14 10 7) calc(100% - var(--film-edge)), rgb(6 4 3) 100%);
+  background-size: 1000px 1150px, 300px, 300px, 800px 1300px, 100% 1200px, 740px, 100% 100%;
+  background-position: 0 0, 0 0, 70px 130px, 40px 0, 0 0, 0 0, 0 0;
+}
+/* fine grain over the whole strip */
+body > div:has(> #main-content) > #main-content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--film-grain);
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+}
+/* sprocket holes: cream, smudged, punched through both edges */
+body > div:has(> #main-content)::before,
+body > div:has(> #main-content)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--film-edge);
+  background-color: rgb(var(--film-hole));
+  background-image: var(--film-hole-dirt), var(--film-grain);
+  background-size: 380px, 200px;
+  background-blend-mode: normal, multiply;
+  -webkit-mask: var(--film-perf) top center / 100% auto repeat-y;
+          mask: var(--film-perf) top center / 100% auto repeat-y;
+  pointer-events: none;
+}
+body > div:has(> #main-content)::before { left: 0; }
+body > div:has(> #main-content)::after  { right: 0; transform: scaleX(-1); background-position: 120px 300px; }
+
+@media (max-width: 639px) {
+  :root { --film-edge: 40px; }
+  /* use the body's side padding so the picture area stays wide on phones */
+  body > div:has(> #main-content) {
+    margin-inline: -1rem;
+    max-width: none;
+    width: auto;
+    padding-inline: calc(var(--film-edge) + 0.75rem);
+  }
+}
+
+/* Frames: one per card, full width, with the strip showing between them. */
+.film-stack {
+  display: grid;
+  gap: 3.25rem;                     /* space either side of each frame line */
+}
+/* Frame line between exposures: a dark bar running across the whole picture
+   area (out to the perforated edges), with a faint worn highlight. */
+.film-line {
+  height: 6px;
+  margin-inline: -1.5rem;           /* = strip's inner padding beyond the edge */
+  background: rgb(4 3 2 / 0.92);
+  box-shadow: 0 1px 0 rgb(var(--film-hole) / 0.08), 0 -1px 0 rgb(0 0 0 / 0.5);
+}
+@media (max-width: 639px) {
+  .film-line { margin-inline: -0.75rem; }
+}
+
+/* A frame: dark exposure with rounded "gate" corners, the picture inset
+   inside it, and a vignette darkening its edges like a real film frame. */
+.film-frame {
+  position: relative;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgb(0 0 0 / 0.55);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.65), 0 8px 22px rgb(0 0 0 / 0.35);
+  outline: 1px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.2s ease;
+}
+.film-frame::after {                /* frame vignette */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 26px 3px rgb(0 0 0 / 0.55);
+}
+.film-frame:hover { outline-color: rgb(var(--color-primary-400) / 0.35); }
+/* Page intro as its own frame (home page). */
+.film-intro { padding: 2rem 1.5rem 1.75rem; }
+.film-after-intro { margin-top: 3.25rem; }
+
+/* Card internals */
+.film-frame .thumbnail_card {
+  min-width: 0;                     /* theme sets 300px; too wide on phones */
+  border-radius: 11px;
+}
+.film-frame .thumbnail_card img {
+  filter: sepia(0.18) saturate(0.88) contrast(1.06) brightness(0.96);
+}
+.film-frame > div:last-child { padding: 0.85rem 1rem 0.5rem; }
+.film-frame h2 { font-size: 1.25rem; line-height: 1.6rem; }
+.film-frame p { font-size: 0.95rem; }
+
+/* Photo effects (cards, post images, hero images). Two overlay layers:
+   ::before  dirt   — normal blend: dust specks, larger spots, dark dirt,
+                      hairs and long vertical scratches across the picture
+   ::after   grain  — overlay blend: grain everywhere, light leak, vignette
+                      heaviest in the corners, thin dark gate edge; flickers */
+.film-grain {
+  position: relative;
+  display: block;
+}
+.prose figure > .film-grain > img { margin: 0; }  /* wrapper hugs the image */
+.prose figure > .film-grain {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  border-radius: 11px;
+  overflow: hidden;
+}
+.prose figure > .film-grain > img,
+img.single_hero_round {
+  border-radius: 11px;
+  filter: sepia(0.18) saturate(0.88) contrast(1.06) brightness(0.96);
+}
+figure:has(> img.single_hero_round) { position: relative; }
+
+.film-grain::before,
+.film-grain::after,
+figure:has(> img.single_hero_round)::before,
+figure:has(> img.single_hero_round)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+figure:has(> img.single_hero_round)::before,
+figure:has(> img.single_hero_round)::after { border-radius: 11px; }
+
+.film-grain::before,
+figure:has(> img.single_hero_round)::before {
+  z-index: 1;
+  background-image: var(--film-chips-photo), var(--film-grit), var(--film-grit-dark), var(--film-scratches);
+  background-size: 720px 760px, 300px, 300px, 800px 1300px;
+  background-position: var(--film-debris-pos, 0 0), 0 0, 70px 130px, var(--film-debris-pos, 0 0);
+  opacity: 0.9;
+}
+.film-grain::after,
+figure:has(> img.single_hero_round)::after {
+  z-index: 2;
+  background-image:
+    var(--film-leak, linear-gradient(transparent, transparent)),
+    radial-gradient(ellipse at center, transparent 48%, rgb(0 0 0 / 0.55) 100%),
+    var(--film-grain);
+  background-size: 100% 100%, 100% 100%, 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.75;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.7), inset 0 0 70px rgb(20 12 4 / 0.6);
+  animation: film-grain-flicker 0.9s steps(1) infinite;
+}
+@keyframes film-grain-flicker {
+  0%   { background-position: 0 0, 0 0, 0 0; }
+  20%  { background-position: 0 0, 0 0, 40px -30px; }
+  40%  { background-position: 0 0, 0 0, -60px 20px; }
+  60%  { background-position: 0 0, 0 0, 20px 70px; }
+  80%  { background-position: 0 0, 0 0, -30px -50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-grain::after,
+  figure:has(> img.single_hero_round)::after { animation: none; }
+}
+
+/* Vary leaks and debris placement frame to frame so nothing repeats. */
+article.film-frame:nth-of-type(3n+1) {
+  --film-leak: radial-gradient(ellipse 45% 75% at 0% 20%, rgb(255 120 40 / 0.55), transparent 70%);
+  --film-debris-pos: 0 0;
+}
+article.film-frame:nth-of-type(3n+2) {
+  --film-leak: radial-gradient(ellipse 40% 65% at 100% 85%, rgb(255 165 80 / 0.45), transparent 70%);
+  --film-debris-pos: -230px -310px;
+}
+article.film-frame:nth-of-type(3n) {
+  --film-leak: radial-gradient(ellipse 70% 35% at 60% 0%, rgb(255 200 140 / 0.35), transparent 70%);
+  --film-debris-pos: -420px -140px;
+}
+.prose figure:nth-of-type(2n) { --film-debris-pos: -300px -200px; }
+
+figure:has(> img.single_hero_round):has(figcaption)::before,
+figure:has(> img.single_hero_round):has(figcaption)::after { display: none; }
+
+/* Header: a plain, always-visible black bar instead of the theme's
+   fade-in tinted blur. */
+#menu-blur {
+  opacity: 1 !important;
+  background: rgb(0 0 0 / 0.88);
+  border-bottom: 1px solid rgb(var(--color-neutral-800));
+  box-shadow: none;
+}

@@ -43,7 +43,8 @@
   {{ with $featured }}
     {{ $featuredURL = .RelPermalink }}
     {{ if not (or $disableImageOptimization (eq .MediaType.SubType "svg")) }}
-      {{ $featuredURL = (.Resize "1200x").RelPermalink }}
+      {{/* Apply EXIF orientation first (phone photos), like render-image.html. */}}
+      {{ $featuredURL = ((.Filter images.AutoOrient).Resize "1200x").RelPermalink }}
     {{ end }}
   {{ end }}
 {{ end }}

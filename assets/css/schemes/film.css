@@ -1,0 +1,37 @@
+/* "film" — custom warm sepia scheme for the aged-film-strip look.
+   Neutrals are warm greys/browns (no green tint), primary is a
+   faded-print amber/cream, secondary a rusty brown.
+   Selected via colorScheme = "film" in config/_default/params.toml. */
+:root {
+  --color-neutral: 255, 252, 246;
+  --color-neutral-50: 255, 252, 246;
+  --color-neutral-100: 238, 232, 220;
+  --color-neutral-200: 214, 204, 186;
+  --color-neutral-300: 186, 174, 152;
+  --color-neutral-400: 150, 138, 117;
+  --color-neutral-500: 117, 106, 88;
+  --color-neutral-600: 90, 81, 66;
+  --color-neutral-700: 64, 57, 46;
+  --color-neutral-800: 38, 33, 26;
+  --color-neutral-900: 18, 15, 11;
+  --color-primary-50: 255, 250, 240;
+  --color-primary-100: 250, 240, 218;
+  --color-primary-200: 241, 222, 182;
+  --color-primary-300: 229, 199, 142;
+  --color-primary-400: 214, 174, 104;
+  --color-primary-500: 196, 150, 74;
+  --color-primary-600: 166, 122, 52;
+  --color-primary-700: 130, 94, 40;
+  --color-primary-800: 92, 66, 28;
+  --color-primary-900: 56, 40, 17;
+  --color-secondary-50: 253, 244, 238;
+  --color-secondary-100: 247, 224, 210;
+  --color-secondary-200: 236, 190, 164;
+  --color-secondary-300: 220, 150, 114;
+  --color-secondary-400: 200, 112, 72;
+  --color-secondary-500: 176, 84, 46;
+  --color-secondary-600: 146, 64, 34;
+  --color-secondary-700: 112, 48, 26;
+  --color-secondary-800: 76, 32, 18;
+  --color-secondary-900: 42, 18, 10;
+}

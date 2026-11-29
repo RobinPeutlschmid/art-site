@@ -1,6 +1,9 @@
 {{ $disableImageOptimization := .Site.Params.disableImageOptimization | default false }}
 {{/* Override of the theme's home/profile.html: shows the 4 portfolio
-     categories (the portfolio root page itself is not rendered) instead of recent journal posts. */}}
+     categories (the portfolio root page itself is not rendered) instead of recent journal posts.
+     The profile + portfolio intro text form the first "frame" on the film strip
+     (.film-intro); the category cards follow, each preceded by a frame line. */}}
+<div class="film-frame film-intro">
 <article class="flex flex-col items-center justify-center text-center">
   <header class="relative px-1 py-1 flex flex-col items-center mb-3">
     {{ with .Site.Params.Author.image }}
@@ -42,10 +45,13 @@
   <section class="prose dark:prose-invert w-full">{{ .Content }}</section>
 </article>
 {{ with site.GetPage "/portfolio" }}
-  <section class="mt-10">
-    {{ with .Content }}
-      <div class="prose dark:prose-invert mb-6 max-w-full text-center">{{ . }}</div>
-    {{ end }}
+  {{ with .Content }}
+    <div class="prose dark:prose-invert mt-4 max-w-full text-center">{{ . }}</div>
+  {{ end }}
+{{ end }}
+</div>
+{{ with site.GetPage "/portfolio" }}
+  <section class="film-after-intro">
     {{ $pinned := partial "portfolio/resolve-pinned.html" . }}
     {{ $sections := .Sections.ByWeight | complement $pinned }}
     {{ partial "portfolio/grid.html" ($pinned | append $sections) }}

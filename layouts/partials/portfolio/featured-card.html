@@ -1,10 +1,14 @@
-{{/* Large image-forward card used by the portfolio root (category cards) and
-     category index pages (entry cards). Expects a Page in context. */}}
+{{/* Large image-forward card, rendered as one full-width frame on the film
+     strip (see assets/css/custom.css). Used by the home page (category cards),
+     category index pages (entry cards) and the journal list. Expects a Page. */}}
 {{ $page := . }}
 {{ $featuredURL := partial "portfolio/feature-image.html" $page }}
 
-<article class="group relative overflow-hidden rounded-xl border border-neutral-300 dark:border-neutral-600">
-  <div class="thumbnail_card relative overflow-hidden bg-neutral-100 dark:bg-neutral-800" style="--thumbnail-aspect-ratio: 1.6">
+{{/* Frame line: the dark bar between exposures. Rendered before every card,
+     so the first one also separates the cards from the page intro above. */}}
+<div class="film-line" aria-hidden="true"></div>
+<article class="film-frame group relative overflow-hidden">
+  <div class="thumbnail_card film-grain relative overflow-hidden bg-neutral-100 dark:bg-neutral-800" style="--thumbnail-aspect-ratio: 1.85">
     {{ with $featuredURL }}
       <img
         src="{{ . }}"
@@ -22,6 +26,10 @@
         {{ $page.Title | emojify }}
       </a>
     </h2>
+    {{/* Dated posts (journal) show their date; portfolio pages don't. */}}
+    {{ if and (eq $page.Kind "page") (ne $page.Type "portfolio") }}
+      <div class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ $page.Date | time.Format ":date_long" }}</div>
+    {{ end }}
     {{ with ($page.Description | default $page.Summary) }}
       <p class="mt-2 text-neutral-500 dark:text-neutral-400 line-clamp-3">{{ . | plainify }}</p>
     {{ end }}

@@ -1,6 +1,6 @@
-{{/* Large-card grid shared by the portfolio root and category index pages.
+{{/* Single-column stack of film frames shared by the portfolio root and category index pages.
      Expects a Pages collection (already sorted) in context. */}}
-<section class="grid w-full gap-6 sm:grid-cols-2">
+<section class="film-stack w-full">
   {{ range . }}
     {{ partial "portfolio/featured-card.html" . }}
   {{ end }}

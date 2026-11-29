@@ -27,10 +27,24 @@ Blowfish (https://blowfish.page). Installed as git submodule at themes/blowfish.
 ## Key config facts
 - baseURL: https://www.robinpeutlschmid.cz/
 - defaultContentLanguage: en
-- colorScheme: slate, defaultAppearance: dark
+- colorScheme: film (custom warm sepia scheme in `assets/css/schemes/film.css`), defaultAppearance: dark
 - Homepage layout: profile
 - Taxonomies: tags, categories, series, worlds (custom, for Onen Svět worldbuilding)
 - JSON output on home required for Blowfish search to work
+
+## Film strip styling
+- The whole site is styled as an aged sepia film strip down the middle of a black page; it all lives in `assets/css/custom.css` (CSS-only: sprocket holes are SVG masks; grain, dust, dirt and scratches are SVG feTurbulence data URIs in `--film-*` custom properties, no image files). The page background (on `html`, body is transparent) is a dim warm "light table" glow (`--film-table`, `--film-frost`) the strip lies on — which is why the sprocket holes are cream. Light mode is not styled separately — the site is dark-only for now
+- Scale is set by `--film-width` (strip width; 100% = exactly the header bar content width, since header and body share the same max-w-7xl + padding container) and `--film-edge` (perforated edge, 90px desktop / 40px mobile); frame separation is the `.film-stack` gap
+- The strip is the wrapper `div` around `<main>` + footer (`body > div:has(> #main-content)`), pulled up under the fixed header with a negative margin matching the theme's 148px header spacer
+- Every card is preceded by a `.film-line` (dark frame-line bar spanning the picture area), emitted by `featured-card.html` itself — so the first one also separates the cards from the page intro. On the home page the profile + portfolio intro text are wrapped as their own frame (`.film-frame.film-intro` in `home/profile.html`)
+- Cards are full-width "frames" (`.film-frame`) stacked in one column (`.film-stack`); the journal list also renders entries with `portfolio/featured-card.html` (dated posts show their date)
+- `.film-grain` adds grain + vignette concentrated in the corners: card images, markdown images (render-image.html wraps each img in a span), and article hero images (via `:has` CSS)
+- Frame effects: rounded "gate" corners (frame 16px, image 11px), frame vignette (`.film-frame::after`), and a warm sepia/contrast `filter` on frame + post images
+- Photo overlays on every `.film-grain` (and hero figure): `::before` = dirt layer (normal blend: `--film-chips-photo` angular flakes, `--film-grit`/`--film-grit-dark` fine specks, `--film-scratches` bundles of vertical streaks); `::after` = grain layer (overlay blend: grain, light leak `--film-leak`, corner vignette, gate edge; flickers, disabled under `prefers-reduced-motion`). Leak and debris position (`--film-debris-pos`) vary per frame via `article.film-frame:nth-of-type(3n+…)`. The strip background carries `--film-chips`, grit, scratches and `--film-grime` (edge-weighted ragged dark grime)
+- The chip/grit/scratch/grime textures are GENERATED, not hand-edited: `python3 scripts/film-textures.py assets/css/custom.css` rewrites those `--film-*` variables in place (seeded, so re-running is a no-op; change seeds/counts in the script to reshuffle or tune density). Dirt was deliberately made angular, clustered and heavy-tailed in size to match an aged-film reference — round evenly-spread noise dots read as "stars"
+- Headless Chrome screenshots of this site need `--run-all-compositor-stages-before-draw --virtual-time-budget=10000`, otherwise lazy card images often render blank
+- Header (`#menu-blur`) is forced to an always-visible neutral bar instead of the theme's fade-in tinted blur
+- Prefer plain CSS in custom.css over new Tailwind classes in layouts — the theme ships precompiled Tailwind, so classes it doesn't use itself (e.g. `gap-8`) silently do nothing
 
 ## Content conventions
 - Journal entries: page bundles (folder + index.md + images co-located)

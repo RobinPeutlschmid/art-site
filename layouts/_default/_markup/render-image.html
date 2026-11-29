@@ -96,6 +96,8 @@
       {{- printf " %s=%q" $k ($v | transform.HTMLEscape) | safeHTMLAttr -}}
     {{- end -}}
   {{- end -}}>
+  {{- /* film-grain: corner grain/vignette overlay, see assets/css/custom.css */ -}}
+  <span class="film-grain">
   {{- if $isRemote -}}
     {{- template "RenderImageSimple" (dict "imgObj" "" "src" $urlStr "alt" $altText) -}}
   {{- else if $resource -}}
@@ -117,6 +119,7 @@
   {{- else -}}
     {{- template "RenderImageSimple" (dict "imgObj" "" "src" $urlStr "alt" $altText) -}}
   {{- end -}}
+  </span>
 
   {{- template "RenderImageCaption" (dict "caption" $caption) -}}
 </figure>
