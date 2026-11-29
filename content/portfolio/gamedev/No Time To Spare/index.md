@@ -30,7 +30,9 @@ Low Poly Rat by Tyler Lazzareschi is licensed under Creative Commons Attribution
 Essential Series by NOX SOUND
 
 Additional SFX from Pixabay.
+
+{{< youtubeLite id="X17tPfZ1kYk" label="" >}}
 ![](0QjjW7.png)
 ![](3qjtRh.png)![](bnQMEe.png)![](PaHbYT.png)![](qIpjbs.png)![](SZ_E3p.png)<!-- Trailer or demo reel: replace VIDEO_ID with the YouTube ID (the part after v= in the URL). Delete this line if there's no video. -->
-{{< youtubeLite id="X17tPfZ1kYk" label="" >}}
+
 
