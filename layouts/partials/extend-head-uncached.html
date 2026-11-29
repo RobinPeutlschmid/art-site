@@ -1,0 +1,16 @@
+{{/* Theme hook (called from the theme's head.html).
+     Picks a random portfolio image on every page load and sets it as
+     --page-art; custom.css shows it heavily blurred, darkened and slowly
+     drifting behind the film strip. The script runs in <head>, before first
+     paint, so there is no flash. Without JS the first image is used. */}}
+{{ $imgs := partialCached "film-bg-images.html" . "film-bg-images" }}
+{{ with $imgs }}
+  <style>:root { --page-art: url("{{ index . 0 | safeURL }}"); }</style>
+  <script>
+    (function () {
+      var imgs = {{ $imgs | jsonify | safeJS }};
+      var url = imgs[Math.floor(Math.random() * imgs.length)];
+      document.documentElement.style.setProperty("--page-art", 'url("' + url + '")');
+    })();
+  </script>
+{{ end }}

@@ -90,7 +90,21 @@
 {{- end -}}
 
 
+{{- /* Every post image becomes its own film frame: full picture-area
+       width, clear window. Portrait/square images (not wider than 1.2:1)
+       get --tall: centered in the frame, capped to the screen height (see .film-post-frame in
+       custom.css; the window is cut by extend-footer.html like any
+       .film-frame). */ -}}
+{{- $landscape := false -}}
+{{- with $resource -}}
+  {{- if and (eq .ResourceType "image") (ne .MediaType.SubType "svg") -}}
+    {{- $landscape = gt (mul .Width 10) (mul .Height 12) -}}
+  {{- end -}}
+{{- end -}}
+{{- $isRaster := false -}}
+{{- with $resource -}}{{- $isRaster = and (eq .ResourceType "image") (ne .MediaType.SubType "svg") -}}{{- end -}}
 <figure
+  {{- if $isRaster }} class="film-frame film-post-frame{{ if not $landscape }} film-post-frame--tall{{ end }}"{{ end -}}
   {{- range $k, $v := .Attributes -}}
     {{- if $v -}}
       {{- printf " %s=%q" $k ($v | transform.HTMLEscape) | safeHTMLAttr -}}

@@ -1,0 +1,75 @@
+{{/* Returns a slice of URLs of LENS-BLURRED background images, one per
+     LANDSCAPE portfolio entry image. Used for the random page background (see
+     extend-head-uncached.html). Call with partialCached - same on every page.
+
+     Lens blur (bokeh) is pre-rendered at build time with Hugo image filters,
+     since CSS can only do a Gaussian blur:
+       1. whole image fitted into 640x400 (16:10) over a blurred, darkened fill of itself, PNG (no JPEG artifacts between steps)
+       2. gamma 0.5 -> push midtones down, so bright areas dominate the mix
+          (blurring in "highlight-weighted" space makes highlights bloom
+          into discs instead of averaging to mud)
+       3. disc kernel: average the image with 18 copies of itself shifted
+          over a filled disc (inner ring of 6 + outer ring of 12, radius 11px)
+          using running-average opacity 1/n per layer
+       4. small Gaussian to soften the disc edges, gamma back up
+       5. crop the un-averaged border, then upscale to 1280px with Lanczos
+          (a blurred image upscales cleanly; letting the browser stretch a
+          small JPEG to full screen looked blocky/low-res)
+     All overlays + finishing filters run in ONE Filter pass (one encode);
+     chaining 18 separate Filter calls saved every intermediate to disk and
+     made fresh builds take minutes. Results are cached in resources/_gen. */}}
+{{ $offsets := slice
+  (slice 16 12) (slice 12 16) (slice 7 15) (slice 6 10) (slice 10 6) (slice 15 7)
+  (slice 22 11) (slice 21 16) (slice 17 21) (slice 11 22) (slice 6 21) (slice 1 16)
+  (slice 0 11) (slice 1 6) (slice 5 1) (slice 11 0) (slice 17 1) (slice 21 5) }}
+{{ $urls := slice }}
+{{ $pages := where site.RegularPages "Section" "portfolio" }}
+{{ range $pages }}
+  {{ $p := . }}
+  {{ $img := "" }}
+  {{ with $p.Params.featureimage }}
+    {{ if not (or (hasPrefix . "http:") (hasPrefix . "https:")) }}
+      {{ $img = or ($p.Resources.Get .) (resources.Get .) }}
+    {{ end }}
+  {{ end }}
+  {{ if not $img }}
+    {{ $imgs := $p.Resources.ByType "image" }}
+    {{ range slice "*feature*" "*cover*" "*thumbnail*" }}
+      {{ if not $img }}{{ $img = $imgs.GetMatch . }}{{ end }}
+    {{ end }}
+    {{ if and (not $img) $imgs }}{{ $img = index $imgs 0 }}{{ end }}
+  {{ end }}
+  {{ with $img }}
+    {{ if not (in (slice "svg" "gif") .MediaType.SubType) }}
+      {{/* Fit the whole image into a wide 16:10 canvas so portrait/square art
+           isn't cropped (zoomed) by background-size: cover. The sides are
+           filled with a much blurrier, darker, stretched copy of the same
+           image ("blurred fill"), so its colours reach the screen edges;
+           the lens blur below then melts the seam. */}}
+      {{ $src := .Filter images.AutoOrient }}
+      {{/* Landscape images only (wider than 1.2:1): portrait/square art
+           leaves the sides of a wide screen empty or dark. */}}
+      {{ if gt (mul $src.Width 10) (mul $src.Height 12) }}
+      {{ $fit := $src.Process "fit 640x400 png" }}
+      {{ $base := $src.Process "fill 640x400 Center png" }}
+      {{ if or (lt $fit.Width 640) (lt $fit.Height 400) }}
+        {{ $base = $base.Filter (images.GaussianBlur 22) (images.Brightness -8) (images.Saturation 15) (images.Overlay $fit (div (sub 640 $fit.Width) 2) (div (sub 400 $fit.Height) 2)) }}
+      {{ end }}
+      {{ $base = $base.Filter (images.Gamma 0.5) }}
+      {{/* Layers are PNG: JPEG has no alpha, so Opacity on a JPEG gets
+           flattened onto white and the whole result washes out. */}}
+      {{ $filters := slice }}
+      {{ range $i, $o := $offsets }}
+        {{ $layer := $base.Filter (images.Opacity (div 1.0 (add $i 2))) }}
+        {{ $filters = $filters | append (images.Overlay $layer (index $o 0) (index $o 1)) }}
+      {{ end }}
+      {{ $filters = $filters | append (images.GaussianBlur 2) (images.Gamma 2.0) }}
+      {{ $acc := $base.Filter $filters }}
+      {{ $acc = $acc.Crop (printf "%dx%d Center png" (sub $acc.Width 44) (sub $acc.Height 44)) }}
+      {{ $acc = $acc.Resize "1280x jpg q82 Lanczos" }}
+      {{ $urls = $urls | append $acc.RelPermalink }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ return $urls }}

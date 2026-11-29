@@ -1,0 +1,68 @@
+{{/* Theme hook (rendered at the end of the footer, inside the strip).
+     Positions the two .film-shadow cast-shadow layers behind the strip, and
+     turns each frame line into a transparent slit: measures every .film-line
+     (one sits between every pair of frames) and puts its exact rectangle into
+     --film-gap-mask, which custom.css excludes from the strip's mask, so the
+     background shows through where the dark line used to be. Re-measures
+     whenever the strip changes size (images loading, window resizing). */}}
+<script>
+  (function () {
+    var main = document.getElementById("main-content");
+    if (!main || !window.ResizeObserver) return;
+    var strip = main.parentElement;
+    /* cast-shadow element behind the strip (styled .film-shadow in custom.css) */
+    /* two layers: broad soft shadow + tight contact shadow */
+    var shadows = ["film-shadow", "film-shadow film-shadow--contact"].map(function (cls) {
+      var el = document.createElement("div");
+      el.className = cls;
+      el.setAttribute("aria-hidden", "true");
+      strip.parentNode.insertBefore(el, strip);
+      return el;
+    });
+
+    function update() {
+      var sr = strip.getBoundingClientRect();
+      var parts = [];
+      /* Frame-line cut-outs are switched off: frame lines are drawn as black
+         bars like on a projection print. Set CUT_FRAME_LINES = true to cut
+         them out of the strip again. */
+      var CUT_FRAME_LINES = false;
+      if (CUT_FRAME_LINES) strip.querySelectorAll(".film-line").forEach(function (line) {
+        var r = line.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        parts.push("linear-gradient(#000 0 0) " +
+                   (r.left - sr.left).toFixed(1) + "px " + (r.top - sr.top).toFixed(1) + "px / " +
+                   r.width.toFixed(1) + "px " + r.height.toFixed(1) + "px no-repeat");
+      });
+      shadows.forEach(function (el) {
+        el.style.left = sr.left + window.scrollX + "px";
+        el.style.top = sr.top + window.scrollY + "px";
+        el.style.width = sr.width + "px";
+        /* stop short of the strip's end: the shadow is shifted down (CSS
+           transform), and anything below the strip would make the page
+           scroll past the end of the film into an empty gap */
+        el.style.height = Math.max(0, sr.height - 60) + "px";
+      });
+      /* clear windows behind every post/frame (exact-size rounded rects) */
+      var wins = [];
+      strip.querySelectorAll(".film-frame").forEach(function (fr) {
+        var r = fr.getBoundingClientRect();
+        var w = Math.round(r.width), h = Math.round(r.height);
+        if (!w || !h) return;
+        var rad = parseFloat(getComputedStyle(fr).borderTopLeftRadius) || 0;
+        var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + h +
+                  "'><rect width='" + w + "' height='" + h + "' rx='" + rad + "'/></svg>";
+        wins.push('url("data:image/svg+xml,' + encodeURIComponent(svg) + '") ' +
+                  (r.left - sr.left).toFixed(1) + "px " + (r.top - sr.top).toFixed(1) + "px / " +
+                  w + "px " + h + "px no-repeat");
+      });
+      strip.style.setProperty("--film-frame-mask", wins.length ? wins.join(",") + "," : "");
+      strip.style.setProperty("--film-gap-mask", parts.length ? parts.join(",") + "," : "");
+      document.documentElement.classList.add("film-gaps");
+    }
+
+    update();
+    new ResizeObserver(update).observe(strip);
+    window.addEventListener("load", update);
+  })();
+</script>

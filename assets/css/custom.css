@@ -54,26 +54,77 @@
   --film-grit-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='57' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.02  0 0 0 0 0.015  0 0 0 0 0.01  -22 0 0 0 3.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --film-table: 186 156 110;          /* light-table glow colour */
   --film-frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .88  0 0 0 .22 -.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --film-sheen: linear-gradient(115deg,
+    transparent 30%, rgb(255 246 228 / 0.05) 41%, rgb(255 246 228 / 0.11) 48%,
+    rgb(255 246 228 / 0.05) 55%, transparent 66%);
   --film-perf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='110'%3E%3Crect x='24' y='14' width='50' height='82' rx='7'/%3E%3Ccircle cx='8' cy='11' r='1.8'/%3E%3Ccircle cx='8' cy='33' r='1.8'/%3E%3Ccircle cx='8' cy='55' r='1.8'/%3E%3Ccircle cx='8' cy='77' r='1.8'/%3E%3Ccircle cx='8' cy='99' r='1.8'/%3E%3C/svg%3E");
+  --film-perf-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='110'%3E%3Crect x='16' y='14' width='50' height='82' rx='7'/%3E%3Ccircle cx='82' cy='11' r='1.8'/%3E%3Ccircle cx='82' cy='33' r='1.8'/%3E%3Ccircle cx='82' cy='55' r='1.8'/%3E%3Ccircle cx='82' cy='77' r='1.8'/%3E%3Ccircle cx='82' cy='99' r='1.8'/%3E%3C/svg%3E");
 }
 
-/* Page background: a dim, warm light table the strip lies on. Brightest
-   behind the strip, falling off to dark at the screen edges, with a faint
-   frosted-glass texture. Fixed, so the glow stays put while scrolling.
-   (The cream sprocket holes read as this light shining through.) */
-body { background: transparent !important; }  /* let html's background show */
-html {
-  background-color: rgb(20 14 9);
+/* Page background: a random portfolio image (picked on every load by
+   layouts/partials/extend-head-uncached.html into --page-art), lens-blurred
+   (bokeh, pre-rendered at build time), darkened and swaying like a handheld camera shot behind the strip. A vignette + grain layer sits on top so it reads as
+   out-of-focus light rather than a blurry photo.
+   (Previous idea, kept in git history 453b14f: a warm "light table" glow.) */
+html { background-color: rgb(16 11 7); }
+body { background: transparent !important; }  /* let the layers below show */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {                       /* the blurred artwork */
+  inset: -60px;                      /* just enough room for the sway + tilt */
+  background: var(--page-art, none) center / cover no-repeat;
+  /* The lens blur (bokeh) is pre-rendered at build time by
+     layouts/partials/film-bg-images.html at near-screen resolution, so no
+     live CSS blur is needed (cheap to animate). */
+  filter: saturate(1.3) brightness(0.95);
+  /* Handheld-camera sway: position, tilt and zoom run on separate,
+     mutually "prime" cycle lengths, so the combined motion never visibly
+     repeats and reads as an operator's hands rather than a loop. */
+  will-change: translate, rotate, scale;
+  animation:
+    film-bg-sway   13.7s ease-in-out infinite,
+    film-bg-tilt    9.3s ease-in-out infinite,
+    film-bg-breath 17.9s ease-in-out infinite;
+}
+@keyframes film-bg-sway {
+  0%   { translate: 0 0; }
+  11%  { translate: -26px 12px; }
+  23%  { translate: -12px -18px; }
+  37%  { translate: 22px -8px; }
+  48%  { translate: 34px 16px; }
+  61%  { translate: 6px 26px; }
+  74%  { translate: -30px 4px; }
+  87%  { translate: -8px -22px; }
+  100% { translate: 0 0; }
+}
+@keyframes film-bg-tilt {
+  0%   { rotate: 0deg; }
+  21%  { rotate: -0.7deg; }
+  46%  { rotate: 0.4deg; }
+  68%  { rotate: 0.9deg; }
+  85%  { rotate: -0.3deg; }
+  100% { rotate: 0deg; }
+}
+@keyframes film-bg-breath {
+  0%, 100% { scale: 1; }
+  30%      { scale: 1.025; }
+  55%      { scale: 1.01; }
+  80%      { scale: 1.035; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+}
+body::after {                        /* vignette + fine grain over it */
+  inset: 0;
   background-image:
     var(--film-frost),
-    radial-gradient(ellipse 60% 85% at 50% 45%,
-      rgb(var(--film-table) / 1) 0%,
-      rgb(var(--film-table) / 0.82) 30%,
-      rgb(var(--film-table) / 0.45) 60%,
-      rgb(var(--film-table) / 0.12) 85%,
-      transparent 100%);
+    radial-gradient(ellipse 75% 90% at 50% 45%, rgb(16 11 7 / 0) 0%, rgb(16 11 7 / 0.35) 60%, rgb(10 7 4 / 0.85) 100%);
   background-size: 220px, 100% 100%;
-  background-attachment: fixed;
 }
 
 /* The wrapper around <main> and the footer is the strip. It is pulled up
@@ -85,22 +136,65 @@ body > div:has(> #main-content) {
   max-width: var(--film-width);
   margin: -148px auto 0;            /* = theme header spacer height */
   padding: 6rem calc(var(--film-edge) + 1.5rem) 0;
-  background-color: rgb(24 17 11);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 0 28px 4px rgb(0 0 0 / 0.55);
+  /* Real holes: the sprocket perforations and the gaps between frames are
+     cut out of the strip, so the background shows through them. Each layer
+     is excluded from the full-strip layer at the bottom. --film-gap-mask is
+     filled in by the script in layouts/partials/extend-footer.html (it
+     measures where the gaps between frames are); without JS only the
+     sprocket holes are cut. */
+  -webkit-mask:
+    var(--film-gap-mask,)
+    var(--film-perf) left top / var(--film-edge) auto repeat-y,
+    var(--film-perf-r) right top / var(--film-edge) auto repeat-y,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    var(--film-gap-mask,)
+    var(--film-perf) left top / var(--film-edge) auto repeat-y,
+    var(--film-perf-r) right top / var(--film-edge) auto repeat-y,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* The film material itself (dark base + dirt + sheen) lives on this layer,
+   below the content. It has a clear WINDOW cut out wherever a post/frame
+   sits (--film-frame-mask, measured by layouts/partials/extend-footer.html),
+   so only the posts are translucent; the rest of the strip is dark.
+   Without JS there are no windows and the whole strip is dark. */
+body > div:has(> #main-content)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
+    /* glossy sheen: a soft diagonal reflection fixed to the viewport, so the
+       strip slides under it while scrolling (like light on acetate) */
+    var(--film-sheen),
+    /* the film isn't perfectly flat: faint light/dark bands where gentle
+       undulations along its length catch or lose the light */
+    linear-gradient(to bottom,
+      transparent 0, rgb(255 240 215 / 0.055) 7%, rgb(0 0 0 / 0.1) 16%, transparent 25%,
+      rgb(255 240 215 / 0.07) 36%, rgb(0 0 0 / 0.08) 47%, transparent 57%,
+      rgb(255 240 215 / 0.045) 69%, rgb(0 0 0 / 0.11) 82%, transparent 100%),
     var(--film-chips),
     var(--film-grit),
     var(--film-grit-dark),
     var(--film-scratches),
     var(--film-grime),
-    var(--film-dirt),
-    /* darker, more worn edges; warmer brown towards the middle */
-    linear-gradient(to right,
-      rgb(6 4 3) 0, rgb(14 10 7) var(--film-edge),
-      rgb(46 33 21 / 0.9) 30%, rgb(58 42 26 / 0.85) 50%, rgb(46 33 21 / 0.9) 70%,
-      rgb(14 10 7) calc(100% - var(--film-edge)), rgb(6 4 3) 100%);
-  background-size: 1000px 1150px, 300px, 300px, 800px 1300px, 100% 1200px, 740px, 100% 100%;
-  background-position: 0 0, 0 0, 70px 130px, 40px 0, 0 0, 0 0, 0 0;
+    /* Like a projection PRINT: everything that isn't picture is near-black. */
+    linear-gradient(rgb(6 4 2 / 0.95), rgb(6 4 2 / 0.95));
+  background-size: 100% 100%, 100% 1450px,
+    1000px 1150px, 300px, 300px, 800px 1300px, 100% 1200px, 100% 100%;
+  background-position: 0 0, 0 0,
+    0 0, 0 0, 70px 130px, 40px 0, 0 0, 0 0;
+  background-repeat: no-repeat, repeat-y,
+    repeat, repeat, repeat, repeat, repeat, no-repeat;
+  background-attachment: fixed, scroll,
+    scroll, scroll, scroll, scroll, scroll, scroll;
+  -webkit-mask: var(--film-frame-mask,) linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: var(--film-frame-mask,) linear-gradient(#000 0 0);
+  mask-composite: exclude;
 }
 /* fine grain over the whole strip */
 body > div:has(> #main-content) > #main-content::before {
@@ -111,27 +205,8 @@ body > div:has(> #main-content) > #main-content::before {
   pointer-events: none;
   background-image: var(--film-grain);
   mix-blend-mode: overlay;
-  opacity: 0.35;
+  opacity: 0.15;
 }
-/* sprocket holes: cream, smudged, punched through both edges */
-body > div:has(> #main-content)::before,
-body > div:has(> #main-content)::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: var(--film-edge);
-  background-color: rgb(var(--film-hole));
-  background-image: var(--film-hole-dirt), var(--film-grain);
-  background-size: 380px, 200px;
-  background-blend-mode: normal, multiply;
-  -webkit-mask: var(--film-perf) top center / 100% auto repeat-y;
-          mask: var(--film-perf) top center / 100% auto repeat-y;
-  pointer-events: none;
-}
-body > div:has(> #main-content)::before { left: 0; }
-body > div:has(> #main-content)::after  { right: 0; transform: scaleX(-1); background-position: 120px 300px; }
-
 @media (max-width: 639px) {
   :root { --film-edge: 40px; }
   /* use the body's side padding so the picture area stays wide on phones */
@@ -153,11 +228,42 @@ body > div:has(> #main-content)::after  { right: 0; transform: scaleX(-1); backg
 .film-line {
   height: 6px;
   margin-inline: -1.5rem;           /* = strip's inner padding beyond the edge */
-  background: rgb(4 3 2 / 0.92);
-  box-shadow: 0 1px 0 rgb(var(--film-hole) / 0.08), 0 -1px 0 rgb(0 0 0 / 0.5);
+  height: 10px;
+  background: rgb(6 4 2 / 0.96);
 }
 @media (max-width: 639px) {
   .film-line { margin-inline: -0.75rem; }
+}
+/* With JS the gap around each frame line is cut out of the strip instead
+   (see extend-footer.html), so the line itself is not drawn. */
+/* Frame lines are black bars, as on a real print (the slit-hole version
+   vanished against the clear picture area). */
+
+/* Cast shadow: a blurred dark copy of the strip's outline sitting on the
+   background, offset away from the light (top-left), so the strip appears
+   to float slightly above it. It also shows, offset, through the
+   translucent film and the holes. Positioned by extend-footer.html. */
+.film-shadow {
+  /* Broad, soft cast shadow. Only the strip's EDGES are dark (not a mask -
+     a mask would clip the blur to the box and leave a hard edge), so it
+     falls beyond the strip and through the rails, not under the
+     translucent picture area where it would just darken the cards. */
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(to right,
+    rgb(4 2 1 / 0.95) 0, rgb(4 2 1 / 0.95) calc(var(--film-edge) - 30px),
+    transparent calc(var(--film-edge) + 10px),
+    transparent calc(100% - var(--film-edge) - 10px),
+    rgb(4 2 1 / 0.95) calc(100% - var(--film-edge) + 20px), rgb(4 2 1 / 0.95) 100%);
+  filter: blur(40px);
+  transform: translate(36px, 40px);
+}
+/* Contact shadow: tight and dark along the right edge - the layer that makes
+   the strip read as an object near a surface rather than a glow. */
+.film-shadow--contact {
+  background: linear-gradient(to right, transparent calc(100% - 8px), rgb(0 0 0 / 0.9) calc(100% - 8px));
+  filter: blur(6px);
+  transform: translate(8px, 8px);
 }
 
 /* A frame: dark exposure with rounded "gate" corners, the picture inset
@@ -166,23 +272,29 @@ body > div:has(> #main-content)::after  { right: 0; transform: scaleX(-1); backg
   position: relative;
   padding: 8px;
   border-radius: 16px;
-  background: rgb(0 0 0 / 0.55);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.65), 0 8px 22px rgb(0 0 0 / 0.35);
+  background: rgb(0 0 0 / 0.28);
   outline: 1px solid transparent;
   outline-offset: 2px;
   transition: outline-color 0.2s ease;
 }
-.film-frame::after {                /* frame vignette */
+.film-frame::after {                /* sheen only (edge vignette removed) */
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: inset 0 0 26px 3px rgb(0 0 0 / 0.55);
+  background: var(--film-sheen) fixed;
 }
 .film-frame:hover { outline-color: rgb(var(--color-primary-400) / 0.35); }
 /* Page intro as its own frame (home page). */
-.film-intro { padding: 2rem 1.5rem 1.75rem; }
+.film-intro {
+  /* runs up under the top bar (the strip's top padding is 6rem), so the
+     clear window continues seamlessly from the header */
+  margin-top: -6rem;
+  padding: calc(6rem + 2rem) 1.5rem 1.75rem;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
 .film-after-intro { margin-top: 3.25rem; }
 
 /* Card internals */
@@ -207,6 +319,31 @@ body > div:has(> #main-content)::after  { right: 0; transform: scaleX(-1); backg
   display: block;
 }
 .prose figure > .film-grain > img { margin: 0; }  /* wrapper hugs the image */
+/* Post pages: text, title and embeds span the full picture area of the
+   strip (border to border), like the landscape image frames. */
+article > section > div:has(> .article-content) { max-width: none; width: 100%; }
+.article-content,
+#single_header { max-width: none; width: 100%; }
+.article-content iframe,
+.article-content lite-youtube,
+.article-content video { display: block; width: 100%; max-width: none; }
+.prose figure { text-align: center; }
+
+/* Landscape post images as individual film frames: break out of the text
+   column to the full picture area of the strip (main is a size container,
+   so 100cqw = picture-area width). */
+#main-content { container-type: inline-size; }
+.prose figure.film-post-frame {
+  width: 100cqw;
+  max-width: none;
+  margin: 3rem 0 3rem calc(50% - 50cqw);
+}
+.prose figure.film-post-frame > .film-grain { display: block; }
+.prose figure.film-post-frame > .film-grain > img { width: 100%; height: auto; }
+.prose figure.film-post-frame figcaption { margin: 0.6rem 0.4rem 0.2rem; }
+/* portrait/square: centered in the full-width frame, at most screen height */
+.prose figure.film-post-frame--tall > .film-grain { display: inline-block; vertical-align: top; }
+.prose figure.film-post-frame--tall > .film-grain > img { width: auto; height: auto; max-width: 100%; max-height: 80vh; }
 .prose figure > .film-grain {
   display: inline-block;
   max-width: 100%;
@@ -247,13 +384,12 @@ figure:has(> img.single_hero_round)::after {
   z-index: 2;
   background-image:
     var(--film-leak, linear-gradient(transparent, transparent)),
-    radial-gradient(ellipse at center, transparent 48%, rgb(0 0 0 / 0.55) 100%),
+    radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.25) 100%),
     var(--film-grain);
   background-size: 100% 100%, 100% 100%, 180px;
   mix-blend-mode: overlay;
   opacity: 0.75;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.7), inset 0 0 70px rgb(20 12 4 / 0.6);
-  animation: film-grain-flicker 0.9s steps(1) infinite;
+    animation: film-grain-flicker 0.9s steps(1) infinite;
 }
 @keyframes film-grain-flicker {
   0%   { background-position: 0 0, 0 0, 0 0; }
