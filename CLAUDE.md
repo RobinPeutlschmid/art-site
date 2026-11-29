@@ -41,6 +41,8 @@ Blowfish (https://blowfish.page). Installed as git submodule at themes/blowfish.
 
 ## Portfolio layout
 - Custom templates (not theme default): `layouts/portfolio/list.html` (root — 4 category cards) and `layouts/portfolio/category.html` (per-category — large entry cards), sharing `layouts/partials/portfolio/{featured-card,grid}.html`
+- The portfolio root is shown on the **home page**: `layouts/partials/home/profile.html` (override of the theme partial) renders the root's intro text + category grid under the profile header. `content/portfolio/_index.md` has `build.render: never`, so `/portfolio/` itself isn't rendered; `content/_index.md` aliases `/portfolio/` → `/`. `layouts/portfolio/list.html` is therefore currently unused. The "Portfolio" menu entry points to `/`.
+- Main-menu active highlighting: `layouts/partials/header/components/{desktop,mobile}-menu.html` (overrides) mark the current entry with `is-active`, styled in `assets/css/custom.css`. A menu entry with `params.section` is active on the home page and anywhere in that section; others use Hugo's IsMenuCurrent/HasMenuCurrent.
 - `content/portfolio/_index.md` is the root; `content/portfolio/{films,vfx,blender,gamedev}/_index.md` are category pages
 - Each category `_index.md` needs `layout: category` in front matter to pick up category.html (type stays "portfolio" for all descendants, so `layout:` is what selects the template)
 - Category order on the root page is controlled by `weight` on each category's `_index.md` (films=10, vfx=20, blender=30, gamedev=40)

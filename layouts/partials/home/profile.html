@@ -1,6 +1,6 @@
 {{ $disableImageOptimization := .Site.Params.disableImageOptimization | default false }}
 {{/* Override of the theme's home/profile.html: shows the 4 portfolio
-     categories (same cards as /portfolio/) instead of recent journal posts. */}}
+     categories (the portfolio root page itself is not rendered) instead of recent journal posts. */}}
 <article class="flex flex-col items-center justify-center text-center">
   <header class="relative px-1 py-1 flex flex-col items-center mb-3">
     {{ with .Site.Params.Author.image }}
@@ -43,6 +43,9 @@
 </article>
 {{ with site.GetPage "/portfolio" }}
   <section class="mt-10">
+    {{ with .Content }}
+      <div class="prose dark:prose-invert mb-6 max-w-full text-center">{{ . }}</div>
+    {{ end }}
     {{ $pinned := partial "portfolio/resolve-pinned.html" . }}
     {{ $sections := .Sections.ByWeight | complement $pinned }}
     {{ partial "portfolio/grid.html" ($pinned | append $sections) }}

@@ -1,0 +1,30 @@
+/* Main menu: dim inactive entries, highlight the current section. */
+.bf-nav-item > a,
+.bf-nav-item > .nested-menu > div > a,
+.bf-nav-link {
+  color: rgb(var(--color-neutral-500));
+  transition: color 0.15s ease;
+}
+.dark .bf-nav-item > a,
+.dark .bf-nav-item > .nested-menu > div > a,
+.dark .bf-nav-link {
+  color: rgb(var(--color-neutral-400));
+}
+.bf-nav-item > a:hover,
+.bf-nav-item.is-active > a,
+.bf-nav-link:hover,
+.bf-nav-link.is-active {
+  color: rgb(var(--color-neutral-900));
+}
+.dark .bf-nav-item > a:hover,
+.dark .bf-nav-item.is-active > a,
+.dark .bf-nav-link:hover,
+.dark .bf-nav-link.is-active {
+  color: rgb(var(--color-neutral));
+}
+.bf-nav-item.is-active > a span,
+.bf-nav-link.is-active span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
