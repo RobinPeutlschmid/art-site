@@ -2,16 +2,20 @@
      strip (see assets/css/custom.css). Used by the home page (category cards),
      category index pages (entry cards) and the journal list. Expects a Page. */}}
 {{ $page := . }}
-{{ $featuredURL := partial "portfolio/feature-image.html" $page }}
+{{ $feature := partial "portfolio/feature-image.html" $page }}
+{{/* WebP srcset; the card spans the strip's picture area (~800 CSS px max). */}}
+{{ $img := partial "img/responsive.html" (dict "res" $feature.res) }}
+{{ with $feature.url }}{{ $img = dict "src" . "srcset" "" }}{{ end }}
 
 {{/* Frame line: the dark bar between exposures. Rendered before every card,
      so the first one also separates the cards from the page intro above. */}}
 <div class="film-line" aria-hidden="true"></div>
 <article class="film-frame group relative overflow-hidden">
   <div class="thumbnail_card film-grain relative overflow-hidden bg-neutral-100 dark:bg-neutral-800" style="--thumbnail-aspect-ratio: 1.85">
-    {{ with $featuredURL }}
+    {{ with $img.src }}
       <img
         src="{{ . }}"
+        {{ with $img.srcset }}srcset="{{ . }}" sizes="(min-width: 1024px) 800px, 92vw"{{ end }}
         role="presentation"
         loading="lazy"
         decoding="async"

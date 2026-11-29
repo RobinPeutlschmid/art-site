@@ -23,6 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.163.3
+      # Processed images (WebP srcset variants, lens-blurred backgrounds) live
+      # in Hugo's cacheDir; it is restored/saved below so each push only
+      # encodes new images instead of all ~800 (~2+ min fresh).
+      HUGO_CACHEDIR: ${{ github.workspace }}/.hugo_cache
     steps:
       - name: Install Hugo CLI
         run: |
@@ -36,8 +40,16 @@ jobs:
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
+      - name: Restore Hugo image cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.HUGO_CACHEDIR }}
+            resources/_gen
+          key: hugo-${{ env.HUGO_VERSION }}-${{ github.run_id }}
+          restore-keys: hugo-${{ env.HUGO_VERSION }}-
       - name: Build
-        run: hugo --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+        run: hugo --minify --gc --baseURL "${{ steps.pages.outputs.base_url }}/"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

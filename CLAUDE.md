@@ -49,6 +49,17 @@ Blowfish (https://blowfish.page). Installed as git submodule at themes/blowfish.
 - Header (`#menu-blur`) is forced to an always-visible neutral bar instead of the theme's fade-in tinted blur
 - Prefer plain CSS in custom.css over new Tailwind classes in layouts — the theme ships precompiled Tailwind, so classes it doesn't use itself (e.g. `gap-8`) silently do nothing
 
+## Image pipeline (performance)
+- ALL raster images go through `layouts/partials/img/responsive.html`: WebP q75 srcset (480/800/1200/1600, never upscaled; hero adds 2000), width/height attrs, fallback src ≈800px, and a ≤2400px WebP q80 for `data-zoom-src` (never the original). Used by cards (`featured-card.html`), markdown images (`render-image.html`), the hero (`layouts/partials/hero/big.html`, override of the theme's — eager + fetchpriority high) and the profile photo. SVG/GIF pass through untouched
+- `feature-image.html` returns a dict `{res, url}` (resource, or hotlinked URL), not a URL string
+- `sizes`: frames span the picture area (~800 CSS px max) → `(min-width: 1024px) 800px, 92vw`; portrait post images are capped at 80vh, so their sizes is `min(800px, 92vw, calc(80vh * aspect))`
+- EXIF AutoOrient only runs on JPEG/TIFF (PNGs have no orientation; a full-size re-encode of 12 MB PNGs was pure waste)
+- `[imaging.webp] method = 4` (hugo.toml): WebP at Hugo's default method 2 was LARGER than JPEG q75 on the noisy iPhone photos; AVIF q50 is smaller still but much slower to encode
+- `cascade.build.publishResources = false` (hugo.toml): only bundle files a template links to are published (output went 549 MB → ~90 MB; GitHub Pages limit is 1 GB). A file you want downloadable must be referenced via .RelPermalink (shortcodes/render hooks do this)
+- Remaining published originals are only the cover images referenced by the theme's og:image/twitter:image (Hugo's internal opengraph template)
+- The random background image is preloaded from the head script (it's a CSS-variable background, otherwise discovered late)
+- CI caches Hugo's cacheDir + resources/_gen (`actions/cache`, HUGO_CACHEDIR=.hugo_cache); a fresh build is ~2+ min, cached builds only encode new images
+
 ## Content conventions
 - Journal entries: page bundles (folder + index.md + images co-located)
 - Front matter format: YAML (---), not TOML (+++) — Obsidian compatibility

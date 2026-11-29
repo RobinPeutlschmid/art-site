@@ -16,6 +16,21 @@ summaryLength = 0
   series = "series"
   world = "worlds"
 
+# WebP (all srcset variants, see layouts/partials/img/responsive.html).
+# method 4 instead of Hugo's fast default 2: noticeably smaller files on the
+# noisy phone photos for a modest build-time cost (cached after first build).
+[imaging.webp]
+  method = 4
+
 [caches]
   [caches.images]
     dir = ':cacheDir/images'
+
+# Only publish page-bundle files that a template actually links to
+# (.RelPermalink / .Permalink). Without this every original in every bundle
+# is copied to public/ — 12 MB PNGs, stray .avi files, "- Copy" duplicates —
+# even though pages only serve resized WebP variants. Kept the deploy artifact
+# far below GitHub Pages' 1 GB limit.
+[[cascade]]
+  [cascade.build]
+    publishResources = false

@@ -1,0 +1,48 @@
+{{/* Responsive WebP variants of an image resource — used for every raster
+     image on the site (cards, post images, hero, profile).
+     Call:   partial "img/responsive.html" (dict "res" $resource "widths" (slice 480 800))
+     Returns a dict:
+       src     fallback URL (~800px variant)
+       srcset  "url 480w, url 800w, ..." ("" if not processable)
+       width / height  intrinsic size of the largest variant (for aspect ratio)
+       zoom    a capped (<=2400px) WebP for the zoom lightbox, never the original
+     SVG / GIF (animated) / non-images are passed through untouched.
+
+     Variants never upscale: widths >= the source width are dropped and the
+     source width itself is added instead. Phone JPEGs are EXIF-oriented
+     first (only JPEG/TIFF carry orientation, so PNGs skip that full-size
+     re-encode); pass "oriented" true if the caller already did it. */}}
+{{- $res := .res -}}
+{{- $widths := .widths | default (slice 480 800 1200 1600) -}}
+{{- $q := .quality | default 75 -}}
+{{- $out := dict "src" "" "srcset" "" "width" 0 "height" 0 "zoom" "" -}}
+{{- with $res -}}
+  {{- if or (ne .ResourceType "image") (in (slice "svg" "gif") .MediaType.SubType) -}}
+    {{- $w := 0 }}{{ $h := 0 -}}
+    {{- if eq .ResourceType "image" }}{{ if ne .MediaType.SubType "svg" }}{{ $w = .Width }}{{ $h = .Height }}{{ end }}{{ end -}}
+    {{- $out = dict "src" .RelPermalink "srcset" "" "width" $w "height" $h "zoom" .RelPermalink -}}
+  {{- else -}}
+    {{- $img := . -}}
+    {{- if and (not $.oriented) (in (slice "jpeg" "tiff") .MediaType.SubType) -}}
+      {{- $img = .Filter images.AutoOrient -}}
+    {{- end -}}
+    {{- $use := slice -}}
+    {{- range $widths -}}
+      {{- if lt . $img.Width -}}{{- $use = $use | append . -}}{{- end -}}
+    {{- end -}}
+    {{- if lt (len $use) (len $widths) -}}{{- $use = $use | append $img.Width -}}{{- end -}}
+    {{- $set := slice -}}
+    {{- $last := $img -}}
+    {{- range $use -}}
+      {{- $last = $img.Process (printf "resize %dx webp q%d CatmullRom" . $q) -}}
+      {{- $set = $set | append (printf "%s %dw" $last.RelPermalink .) -}}
+    {{- end -}}
+    {{- /* Fallback src: the first variant >= 800px (or the largest). */ -}}
+    {{- $fw := index $use (sub (len $use) 1) -}}
+    {{- range $use -}}{{- if and (ge . 800) (lt . $fw) -}}{{- $fw = . -}}{{- end -}}{{- end -}}
+    {{- $src := $img.Process (printf "resize %dx webp q%d CatmullRom" $fw $q) -}}
+    {{- $zoom := $img.Process (printf "resize %dx webp q80 CatmullRom" (math.Min $img.Width 2400 | int)) -}}
+    {{- $out = dict "src" $src.RelPermalink "srcset" (delimit $set ", ") "width" $last.Width "height" $last.Height "zoom" $zoom.RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

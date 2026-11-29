@@ -11,6 +11,11 @@
       var imgs = {{ $imgs | jsonify | safeJS }};
       var url = imgs[Math.floor(Math.random() * imgs.length)];
       document.documentElement.style.setProperty("--page-art", 'url("' + url + '")');
+      /* A CSS-variable background is only discovered after the stylesheet
+         is parsed; preload it so it downloads in parallel with the CSS. */
+      var pre = document.createElement("link");
+      pre.rel = "preload"; pre.as = "image"; pre.href = url;
+      document.head.appendChild(pre);
     })();
   </script>
 {{ end }}

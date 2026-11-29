@@ -16,51 +16,27 @@
 {{- end -}}
 
 {{- define "RenderImageResponsive" -}}
-  {{/* Responsive Image
-    The current setting sizes="(min-width: 768px) 50vw, 65vw" makes the iPhone 16 and 16 Pro
-    select a smaller image, while the iPhone 16 Pro Max selects a larger image.
-
-    Steps:
-    1. Check the media queries in the `sizes` property.
-    2. Find the first matching value. For example, on a mobile device with a CSS pixel width
-    of 390px and DPR = 3 (iPhone 13), given setting sizes="(min-width: 768px) 50vw, 100vw",
-    it matches the `100vw` option.
-    3. Calculate the optimal image size: 390 × 3 × 100% (100vw) = 1170.
-    4. Find the corresponding match in the `srcset`.
-
-    To make the browser select a smaller image on mobile devices
-    override the template and change the `sizes` property to "(min-width: 768px) 50vw, 30vw"
-
-    The sizes="auto" is valid only when loading="lazy".
-  */}}
-  {{- $imgObj := .imgObj -}}
+  {{/* WebP srcset from img/responsive.html. `sizes` matches the film frame:
+       landscape images span the picture area (~800 CSS px max); portrait /
+       square ones are capped at 80vh tall (see .film-post-frame--tall), so
+       their displayed width is 80vh x aspect ratio. Zoom opens a <=2400px
+       WebP, not the multi-megabyte original. */}}
   {{- $alt := .alt -}}
-  {{- $originalWidth := $imgObj.Width -}}
-
-  {{- $img800 := $imgObj -}}
-  {{- $img1280 := $imgObj -}}
-  {{- if gt $originalWidth 800 -}}
-    {{- $img800 = $imgObj.Resize "800x" -}}
+  {{- $img := partial "img/responsive.html" (dict "res" .imgObj "oriented" true) -}}
+  {{- $sizes := "(min-width: 1024px) 800px, 92vw" -}}
+  {{- if and (not .landscape) $img.height -}}
+    {{- $sizes = printf "min(800px, 92vw, calc(80vh * %.3f))" (div (float $img.width) $img.height) -}}
   {{- end -}}
-  {{- if gt $originalWidth 1280 -}}
-    {{- $img1280 = $imgObj.Resize "1280x" -}}
-  {{- end -}}
-
-  {{- $srcset := printf "%s 800w, %s 1280w" $img800.RelPermalink $img1280.RelPermalink -}}
-
-
   <img
     class="my-0 rounded-md"
     loading="lazy"
     decoding="async"
-    fetchpriority="auto"
     alt="{{ $alt }}"
-    {{ with $imgObj.Width }}width="{{ . }}"{{ end }}
-    {{ with $imgObj.Height }}height="{{ . }}"{{ end }}
-    src="{{ $img800.RelPermalink }}"
-    srcset="{{ $srcset }}"
-    sizes="(min-width: 768px) 50vw, 65vw"
-    data-zoom-src="{{ $imgObj.RelPermalink }}">
+    width="{{ $img.width }}"
+    height="{{ $img.height }}"
+    src="{{ $img.src }}"
+    {{ with $img.srcset }}srcset="{{ . }}" sizes="{{ $sizes }}"{{ end }}
+    data-zoom-src="{{ $img.zoom }}">
 {{- end -}}
 
 {{- define "RenderImageCaption" -}}
@@ -80,10 +56,11 @@
 {{- if not $isRemote -}}
   {{- $resource = or ($.Page.Resources.GetMatch $urlStr) (resources.Get $urlStr) -}}
   {{/* Apply EXIF orientation so portrait photos (e.g. iPhone JPGs with an
-       orientation flag) don't render sideways/landscape. Hugo does not
-       auto-orient on Resize, so normalize the source resource here. */}}
+       orientation flag) don't render sideways and are classified by their
+       real shape below. Only JPEG/TIFF carry it — skipping PNGs avoids a
+       pointless full-size re-encode. */}}
   {{- with $resource -}}
-    {{- if and (eq .ResourceType "image") (ne .MediaType.SubType "svg") -}}
+    {{- if and (eq .ResourceType "image") (in (slice "jpeg" "tiff") .MediaType.SubType) -}}
       {{- $resource = .Filter images.AutoOrient -}}
     {{- end -}}
   {{- end -}}
@@ -118,7 +95,7 @@
     {{- $isSVG := eq $resource.MediaType.SubType "svg" -}}
     {{- $shouldOptimize := and (not $disableImageOptimizationMD) (not $isSVG) -}}
     {{- if $shouldOptimize -}}
-      {{- template "RenderImageResponsive" (dict "imgObj" $resource "alt" $altText) -}}
+      {{- template "RenderImageResponsive" (dict "imgObj" $resource "alt" $altText "landscape" $landscape) -}}
     {{- else -}}
       {{/* Not optimize image
         If it is an SVG file, pass the permalink

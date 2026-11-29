@@ -1,5 +1,7 @@
 {{/* Resolves a display image URL for a portfolio card.
-     Expects a Page in context; returns a URL string ("" if none found).
+     Expects a Page in context; returns a dict:
+       res  the image resource (nil if none / hotlinked) — feed it to img/responsive.html
+       url  a hotlinked remote URL (only with hotlinkFeatureImage), else ""
 
      Resolution order:
        1. the page's `featureimage` front-matter field (remote or bundle-local)
@@ -12,7 +14,6 @@
      Drop a `cover.jpg` into a category folder to give it a dedicated cover:
      it is picked up by the *cover* match in step 2 and overrides the borrow. */}}
 {{ $page := . }}
-{{ $disableImageOptimization := site.Store.Get "disableImageOptimization" }}
 {{ $featured := "" }}
 {{ $featuredURL := "" }}
 
@@ -39,25 +40,17 @@
   {{ end }}
 {{ end }}
 
-{{ if not $featuredURL }}
-  {{ with $featured }}
-    {{ $featuredURL = .RelPermalink }}
-    {{ if not (or $disableImageOptimization (eq .MediaType.SubType "svg")) }}
-      {{/* Apply EXIF orientation first (phone photos), like render-image.html. */}}
-      {{ $featuredURL = ((.Filter images.AutoOrient).Resize "1200x").RelPermalink }}
-    {{ end }}
-  {{ end }}
-{{ end }}
+{{ $result := dict "res" $featured "url" $featuredURL }}
 
 {{/* Section fallback: borrow an image from the top child. Prefer the first
      pinned entry (so the cover reflects the featured work), then the top entry
      by weight. Recurses; leaf entries have no children, so this terminates. */}}
-{{ if not $featuredURL }}
+{{ if not (or $featured $featuredURL) }}
   {{ $pinned := partial "portfolio/resolve-pinned.html" $page }}
   {{ $children := $pinned | append ($page.Pages.ByWeight | complement $pinned) }}
   {{ with $children }}
-    {{ $featuredURL = partial "portfolio/feature-image.html" (index . 0) }}
+    {{ $result = partial "portfolio/feature-image.html" (index . 0) }}
   {{ end }}
 {{ end }}
 
-{{ return $featuredURL }}
+{{ return $result }}
