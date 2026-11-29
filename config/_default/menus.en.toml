@@ -11,13 +11,13 @@
 # ordered by weight from lowest to highest.
 
 [[main]]
-  name = "Journal"
-  pageRef = "journal"
+  name = "Portfolio"
+  pageRef = "portfolio"
   weight = 10
 
 [[main]]
-  name = "Portfolio"
-  pageref = "portfolio"
+  name = "Journal"
+  pageRef = "journal"
   weight = 20
 
 [[main]]
