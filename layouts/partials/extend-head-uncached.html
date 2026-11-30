@@ -19,20 +19,3 @@
     })();
   </script>
 {{ end }}
-{{/* TEMPORARY performance test switch: ?fx=still,nomask,... adds
-     html.fx-still etc. (rules at the end of custom.css). Remembered for the
-     session so it survives clicking around; ?fx= (empty) clears it. */}}
-<script>
-  (function () {
-    var q = new URLSearchParams(location.search).get("fx");
-    try {
-      if (q !== null) sessionStorage.setItem("fx", q);
-      q = sessionStorage.getItem("fx") || "";
-    } catch (e) { q = q || ""; }
-    q.split(",").forEach(function (f) {
-      f = f.trim();
-      if (f) document.documentElement.classList.add("fx-" + f);
-    });
-    if (q) document.documentElement.setAttribute("data-fx", q);
-  })();
-</script>

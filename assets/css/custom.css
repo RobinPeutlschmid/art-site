@@ -140,24 +140,11 @@ body > div:has(> #main-content) {
   max-width: var(--film-width);
   margin: 0 auto;
   padding: 0 calc(var(--film-edge) + 1.5rem);
-  /* Real holes: the sprocket perforations and the gaps between frames are
-     cut out of the strip, so the background shows through them. Each layer
-     is excluded from the full-strip layer at the bottom. --film-gap-mask is
-     filled in by the script in layouts/partials/extend-footer.html (it
-     measures where the gaps between frames are); without JS only the
-     sprocket holes are cut. */
-  -webkit-mask:
-    var(--film-gap-mask,)
-    var(--film-perf) left top / var(--film-edge) auto repeat-y,
-    var(--film-perf-r) right top / var(--film-edge) auto repeat-y,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    var(--film-gap-mask,)
-    var(--film-perf) left top / var(--film-edge) auto repeat-y,
-    var(--film-perf-r) right top / var(--film-edge) auto repeat-y,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
+  /* No mask here: masking this element (it holds ALL page content) made
+     Firefox re-render the whole page offscreen and mask it on the CPU on
+     every scroll repaint (laggy, unpainted strip while scrolling on
+     Android). The sprocket holes are cut out of the film-material layer
+     (::before) instead - nothing else reaches the perforated edges. */
 }
 /* The film material itself (dark base + dirt + sheen) lives on this layer,
    below the content. It has a clear WINDOW cut out wherever a post/frame
@@ -195,9 +182,24 @@ body > div:has(> #main-content)::before {
     repeat, repeat, repeat, repeat, repeat, no-repeat;
   background-attachment: fixed, scroll,
     scroll, scroll, scroll, scroll, scroll, scroll;
-  -webkit-mask: var(--film-frame-mask,) linear-gradient(#000 0 0);
+  /* Real holes + clear windows, each layer excluded from the full layer
+     at the bottom: sprocket perforations (static), frame windows
+     (--film-frame-mask) and frame-line slits (--film-gap-mask, currently
+     unused), both measured by layouts/partials/extend-footer.html. Without
+     JS only the sprocket holes are cut. */
+  -webkit-mask:
+    var(--film-frame-mask,)
+    var(--film-gap-mask,)
+    var(--film-perf) left top / var(--film-edge) auto repeat-y,
+    var(--film-perf-r) right top / var(--film-edge) auto repeat-y,
+    linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
-  mask: var(--film-frame-mask,) linear-gradient(#000 0 0);
+  mask:
+    var(--film-frame-mask,)
+    var(--film-gap-mask,)
+    var(--film-perf) left top / var(--film-edge) auto repeat-y,
+    var(--film-perf-r) right top / var(--film-edge) auto repeat-y,
+    linear-gradient(#000 0 0);
   mask-composite: exclude;
 }
 /* fine grain over the whole strip */
@@ -431,59 +433,3 @@ figure:has(> img.single_hero_round):has(figcaption)::after { display: none; }
 .film-nav { padding-bottom: 0.5rem; margin-bottom: 3.25rem; }
 .film-frame.film-nav > .main-menu { margin-bottom: 0; padding: 0.25rem 0.25rem 0.25rem 0; } /* = theme p-1 pl-0; beats the card rule .film-frame > div:last-child */
 .film-nav:hover { outline-color: transparent; }
-/* The strip is masked (sprocket holes, frame gaps), and the mask also cuts
-   through any full-screen overlay inside it - the mobile menu and search.
-   Drop the mask while one is open (both overlays are opaque anyway). */
-body > div:has(> #main-content):has(#mobile-menu-toggle:checked),
-body > div:has(> #main-content):has(#search-wrapper[style*="visible"]:not([style*="hidden"])) {
-  -webkit-mask: none;
-  mask: none;
-}
-
-/* Phones/tablets: scroll performance. These effects make the browser
-   repaint the page-tall strip on every scroll frame instead of just moving
-   already-painted tiles (= lag, and strip sections only appearing once
-   scrolling stops):
-   - background-attachment: fixed sheen (strip + every frame)
-   - the 40px-blurred, page-tall cast shadow (off-screen on phones anyway:
-     the strip runs edge to edge)
-   - the full-height overlay-blended grain layer over the strip
-   - the flickering grain on every photo (repaints each visible card) */
-@media (hover: none), (max-width: 639px) {
-  :root { --film-sheen: linear-gradient(transparent, transparent); }
-  body > div:has(> #main-content)::before { background-attachment: scroll; }
-  .film-frame::after { display: none; }
-  .film-shadow { display: none; }
-  body > div:has(> #main-content) > #main-content::before { display: none; }
-  .film-grain::after,
-  figure:has(> img.single_hero_round)::after { animation: none; }
-}
-
-/* ---- TEMPORARY performance test switch (?fx=...; see
-   extend-head-uncached.html). Remove once the mobile lag is found. ---- */
-html[data-fx]::after {               /* badge showing what is switched off */
-  content: "fx: " attr(data-fx);
-  position: fixed; left: 8px; bottom: 8px; z-index: 9999;
-  padding: 2px 8px; border-radius: 6px;
-  font: 12px/1.6 monospace; color: #fff; background: rgb(200 0 0 / 0.85);
-  pointer-events: none;
-}
-/* still: background image stops swaying */
-html:is(.fx-still, .fx-all) body::before { animation: none; will-change: auto; }
-/* nobg: no background image at all */
-html:is(.fx-nobg, .fx-all) body::before { display: none; }
-/* nomask: no sprocket-hole mask on the strip */
-html:is(.fx-nomask, .fx-all) body > div:has(> #main-content) { -webkit-mask: none; mask: none; }
-/* nowin: no clear windows cut behind the frames */
-html:is(.fx-nowin, .fx-all) body > div:has(> #main-content)::before { -webkit-mask: none; mask: none; }
-/* notex: strip without its SVG dirt/grit/scratch/grime textures */
-html:is(.fx-notex, .fx-all) body > div:has(> #main-content)::before {
-  background: rgb(6 4 2 / 0.95);
-}
-html:is(.fx-notex, .fx-all) body::after { background-image: none; }
-/* nophoto: no grain/dirt overlays on the photos */
-html:is(.fx-nophoto, .fx-all) :is(.film-grain, figure:has(> img.single_hero_round))::before,
-html:is(.fx-nophoto, .fx-all) :is(.film-grain, figure:has(> img.single_hero_round))::after { display: none; }
-/* nofilter: no CSS colour filters (photos, background) */
-html:is(.fx-nofilter, .fx-all) img,
-html:is(.fx-nofilter, .fx-all) body::before { filter: none !important; }
