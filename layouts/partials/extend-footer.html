@@ -12,11 +12,18 @@
     var strip = main.parentElement;
     /* cast-shadow element behind the strip (styled .film-shadow in custom.css) */
     /* two layers: broad soft shadow + tight contact shadow */
+    /* They sit in a viewport-wide box that clips them: their offset/blur
+       reaches past the right edge of the screen, and Firefox on Android
+       lets you pan into any such overflow even with overflow-x: clip on
+       <html> (page looks off-centre). */
+    var box = document.createElement("div");
+    box.className = "film-shadows";
+    box.setAttribute("aria-hidden", "true");
+    strip.parentNode.insertBefore(box, strip);
     var shadows = ["film-shadow", "film-shadow film-shadow--contact"].map(function (cls) {
       var el = document.createElement("div");
       el.className = cls;
-      el.setAttribute("aria-hidden", "true");
-      strip.parentNode.insertBefore(el, strip);
+      box.appendChild(el);
       return el;
     });
 
@@ -34,6 +41,7 @@
                    (r.left - sr.left).toFixed(1) + "px " + (r.top - sr.top).toFixed(1) + "px / " +
                    r.width.toFixed(1) + "px " + r.height.toFixed(1) + "px no-repeat");
       });
+      box.style.height = sr.top + window.scrollY + sr.height + "px";
       shadows.forEach(function (el) {
         el.style.left = sr.left + window.scrollX + "px";
         el.style.top = sr.top + window.scrollY + "px";

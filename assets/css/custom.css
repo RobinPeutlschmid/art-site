@@ -250,6 +250,16 @@ body > div:has(> #main-content) > #main-content::before {
    background, offset away from the light (top-left), so the strip appears
    to float slightly above it. It also shows, offset, through the
    translucent film and the holes. Positioned by extend-footer.html. */
+/* clipping box for the shadows (created by extend-footer.html): spans the
+   viewport width from the top of the page down to the strip's end */
+.film-shadows {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
 .film-shadow {
   /* Broad, soft cast shadow. Only the strip's EDGES are dark (not a mask -
      a mask would clip the blur to the box and leave a hard edge), so it
