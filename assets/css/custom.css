@@ -127,15 +127,19 @@ body::after {                        /* vignette + fine grain over it */
   background-size: 220px, 100% 100%;
 }
 
-/* The wrapper around <main> and the footer is the strip. It is pulled up
-   under the fixed header so the film appears to run beneath the bar. */
+/* The cast-shadow layers (offset + blurred) reach past the right edge of
+   the viewport; clip them so phones don't zoom out / scroll sideways. */
+html { overflow-x: clip; }
+
+/* The wrapper around <main> and the footer is the strip. There is no top
+   bar: the header row lives in the strip's first frame (.film-intro). */
 body > div:has(> #main-content) {
   position: relative;
   isolation: isolate;
   width: 100%;
   max-width: var(--film-width);
-  margin: -148px auto 0;            /* = theme header spacer height */
-  padding: 6rem calc(var(--film-edge) + 1.5rem) 0;
+  margin: 0 auto;
+  padding: 0 calc(var(--film-edge) + 1.5rem);
   /* Real holes: the sprocket perforations and the gaps between frames are
      cut out of the strip, so the background shows through them. Each layer
      is excluded from the full-strip layer at the bottom. --film-gap-mask is
@@ -209,9 +213,10 @@ body > div:has(> #main-content) > #main-content::before {
 }
 @media (max-width: 639px) {
   :root { --film-edge: 40px; }
-  /* use the body's side padding so the picture area stays wide on phones */
+  /* use the body's side padding (theme: px-6 = 1.5rem) so the strip runs
+     edge to edge on phones */
   body > div:has(> #main-content) {
-    margin-inline: -1rem;
+    margin-inline: -1.5rem;
     max-width: none;
     width: auto;
     padding-inline: calc(var(--film-edge) + 0.75rem);
@@ -288,10 +293,9 @@ body > div:has(> #main-content) > #main-content::before {
 .film-frame:hover { outline-color: rgb(var(--color-primary-400) / 0.35); }
 /* Page intro as its own frame (home page). */
 .film-intro {
-  /* runs up under the top bar (the strip's top padding is 6rem), so the
-     clear window continues seamlessly from the header */
-  margin-top: -6rem;
-  padding: calc(6rem + 2rem) 1.5rem 1.75rem;
+  /* runs off the top of the page (square top corners); holds the header
+     row (title, menu, search) at its top */
+  padding: 0.5rem 1.5rem 1.75rem;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }
@@ -421,11 +425,17 @@ article.film-frame:nth-of-type(3n) {
 figure:has(> img.single_hero_round):has(figcaption)::before,
 figure:has(> img.single_hero_round):has(figcaption)::after { display: none; }
 
-/* Header: a plain, always-visible black bar instead of the theme's
-   fade-in tinted blur. */
-#menu-blur {
-  opacity: 1 !important;
-  background: rgb(0 0 0 / 0.88);
-  border-bottom: 1px solid rgb(var(--color-neutral-800));
-  box-shadow: none;
+/* Header row inside the top frame. On pages other than home it is a short
+   frame of its own. */
+.film-intro > .main-menu { margin-bottom: 1.5rem; }
+.film-nav { padding-bottom: 0.5rem; margin-bottom: 3.25rem; }
+.film-frame.film-nav > .main-menu { margin-bottom: 0; padding: 0.25rem 0.25rem 0.25rem 0; } /* = theme p-1 pl-0; beats the card rule .film-frame > div:last-child */
+.film-nav:hover { outline-color: transparent; }
+/* The strip is masked (sprocket holes, frame gaps), and the mask also cuts
+   through any full-screen overlay inside it - the mobile menu and search.
+   Drop the mask while one is open (both overlays are opaque anyway). */
+body > div:has(> #main-content):has(#mobile-menu-toggle:checked),
+body > div:has(> #main-content):has(#search-wrapper[style*="visible"]:not([style*="hidden"])) {
+  -webkit-mask: none;
+  mask: none;
 }
