@@ -439,3 +439,22 @@ body > div:has(> #main-content):has(#search-wrapper[style*="visible"]:not([style
   -webkit-mask: none;
   mask: none;
 }
+
+/* Phones/tablets: scroll performance. These effects make the browser
+   repaint the page-tall strip on every scroll frame instead of just moving
+   already-painted tiles (= lag, and strip sections only appearing once
+   scrolling stops):
+   - background-attachment: fixed sheen (strip + every frame)
+   - the 40px-blurred, page-tall cast shadow (off-screen on phones anyway:
+     the strip runs edge to edge)
+   - the full-height overlay-blended grain layer over the strip
+   - the flickering grain on every photo (repaints each visible card) */
+@media (hover: none), (max-width: 639px) {
+  :root { --film-sheen: linear-gradient(transparent, transparent); }
+  body > div:has(> #main-content)::before { background-attachment: scroll; }
+  .film-frame::after { display: none; }
+  .film-shadow { display: none; }
+  body > div:has(> #main-content) > #main-content::before { display: none; }
+  .film-grain::after,
+  figure:has(> img.single_hero_round)::after { animation: none; }
+}
