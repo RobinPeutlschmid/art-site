@@ -458,3 +458,32 @@ body > div:has(> #main-content):has(#search-wrapper[style*="visible"]:not([style
   .film-grain::after,
   figure:has(> img.single_hero_round)::after { animation: none; }
 }
+
+/* ---- TEMPORARY performance test switch (?fx=...; see
+   extend-head-uncached.html). Remove once the mobile lag is found. ---- */
+html[data-fx]::after {               /* badge showing what is switched off */
+  content: "fx: " attr(data-fx);
+  position: fixed; left: 8px; bottom: 8px; z-index: 9999;
+  padding: 2px 8px; border-radius: 6px;
+  font: 12px/1.6 monospace; color: #fff; background: rgb(200 0 0 / 0.85);
+  pointer-events: none;
+}
+/* still: background image stops swaying */
+html:is(.fx-still, .fx-all) body::before { animation: none; will-change: auto; }
+/* nobg: no background image at all */
+html:is(.fx-nobg, .fx-all) body::before { display: none; }
+/* nomask: no sprocket-hole mask on the strip */
+html:is(.fx-nomask, .fx-all) body > div:has(> #main-content) { -webkit-mask: none; mask: none; }
+/* nowin: no clear windows cut behind the frames */
+html:is(.fx-nowin, .fx-all) body > div:has(> #main-content)::before { -webkit-mask: none; mask: none; }
+/* notex: strip without its SVG dirt/grit/scratch/grime textures */
+html:is(.fx-notex, .fx-all) body > div:has(> #main-content)::before {
+  background: rgb(6 4 2 / 0.95);
+}
+html:is(.fx-notex, .fx-all) body::after { background-image: none; }
+/* nophoto: no grain/dirt overlays on the photos */
+html:is(.fx-nophoto, .fx-all) :is(.film-grain, figure:has(> img.single_hero_round))::before,
+html:is(.fx-nophoto, .fx-all) :is(.film-grain, figure:has(> img.single_hero_round))::after { display: none; }
+/* nofilter: no CSS colour filters (photos, background) */
+html:is(.fx-nofilter, .fx-all) img,
+html:is(.fx-nofilter, .fx-all) body::before { filter: none !important; }
