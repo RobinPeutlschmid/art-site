@@ -54,9 +54,6 @@
   --film-grit-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='57' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.02  0 0 0 0 0.015  0 0 0 0 0.01  -22 0 0 0 3.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --film-table: 186 156 110;          /* light-table glow colour */
   --film-frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .88  0 0 0 .22 -.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --film-sheen: linear-gradient(115deg,
-    transparent 30%, rgb(255 246 228 / 0.05) 41%, rgb(255 246 228 / 0.11) 48%,
-    rgb(255 246 228 / 0.05) 55%, transparent 66%);
   --film-perf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='110'%3E%3Crect x='24' y='14' width='50' height='82' rx='7'/%3E%3Ccircle cx='8' cy='11' r='1.8'/%3E%3Ccircle cx='8' cy='33' r='1.8'/%3E%3Ccircle cx='8' cy='55' r='1.8'/%3E%3Ccircle cx='8' cy='77' r='1.8'/%3E%3Ccircle cx='8' cy='99' r='1.8'/%3E%3C/svg%3E");
   --film-perf-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='110'%3E%3Crect x='16' y='14' width='50' height='82' rx='7'/%3E%3Ccircle cx='82' cy='11' r='1.8'/%3E%3Ccircle cx='82' cy='33' r='1.8'/%3E%3Ccircle cx='82' cy='55' r='1.8'/%3E%3Ccircle cx='82' cy='77' r='1.8'/%3E%3Ccircle cx='82' cy='99' r='1.8'/%3E%3C/svg%3E");
 }
@@ -146,7 +143,7 @@ body > div:has(> #main-content) {
      Android). The sprocket holes are cut out of the film-material layer
      (::before) instead - nothing else reaches the perforated edges. */
 }
-/* The film material itself (dark base + dirt + sheen) lives on this layer,
+/* The film material itself (dark base + dirt) lives on this layer,
    below the content. It has a clear WINDOW cut out wherever a post/frame
    sits (--film-frame-mask, measured by layouts/partials/extend-footer.html),
    so only the posts are translucent; the rest of the strip is dark.
@@ -158,9 +155,6 @@ body > div:has(> #main-content)::before {
   z-index: -1;
   pointer-events: none;
   background-image:
-    /* glossy sheen: a soft diagonal reflection fixed to the viewport, so the
-       strip slides under it while scrolling (like light on acetate) */
-    var(--film-sheen),
     /* the film isn't perfectly flat: faint light/dark bands where gentle
        undulations along its length catch or lose the light */
     linear-gradient(to bottom,
@@ -174,14 +168,12 @@ body > div:has(> #main-content)::before {
     var(--film-grime),
     /* Like a projection PRINT: everything that isn't picture is near-black. */
     linear-gradient(rgb(6 4 2 / 0.95), rgb(6 4 2 / 0.95));
-  background-size: 100% 100%, 100% 1450px,
+  background-size: 100% 1450px,
     1000px 1150px, 300px, 300px, 800px 1300px, 100% 1200px, 100% 100%;
-  background-position: 0 0, 0 0,
+  background-position: 0 0,
     0 0, 0 0, 70px 130px, 40px 0, 0 0, 0 0;
-  background-repeat: no-repeat, repeat-y,
+  background-repeat: repeat-y,
     repeat, repeat, repeat, repeat, repeat, no-repeat;
-  background-attachment: fixed, scroll,
-    scroll, scroll, scroll, scroll, scroll, scroll;
   /* Real holes + clear windows, each layer excluded from the full layer
      at the bottom: sprocket perforations (static), frame windows
      (--film-frame-mask) and frame-line slits (--film-gap-mask, currently
@@ -294,14 +286,6 @@ body > div:has(> #main-content) > #main-content::before {
   outline-offset: 2px;
   transition: outline-color 0.2s ease;
 }
-.film-frame::after {                /* sheen only (edge vignette removed) */
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: var(--film-sheen) fixed;
-}
 .film-frame:hover { outline-color: rgb(var(--color-primary-400) / 0.35); }
 /* Page intro as its own frame (home page). */
 .film-intro {
@@ -329,7 +313,7 @@ body > div:has(> #main-content) > #main-content::before {
    ::before  dirt   — normal blend: dust specks, larger spots, dark dirt,
                       hairs and long vertical scratches across the picture
    ::after   grain  — overlay blend: grain everywhere, light leak, vignette
-                      heaviest in the corners, thin dark gate edge; flickers */
+                      heaviest in the corners, thin dark gate edge */
 .film-grain {
   position: relative;
   display: block;
@@ -405,18 +389,6 @@ figure:has(> img.single_hero_round)::after {
   background-size: 100% 100%, 100% 100%, 180px;
   mix-blend-mode: overlay;
   opacity: 0.75;
-    animation: film-grain-flicker 0.9s steps(1) infinite;
-}
-@keyframes film-grain-flicker {
-  0%   { background-position: 0 0, 0 0, 0 0; }
-  20%  { background-position: 0 0, 0 0, 40px -30px; }
-  40%  { background-position: 0 0, 0 0, -60px 20px; }
-  60%  { background-position: 0 0, 0 0, 20px 70px; }
-  80%  { background-position: 0 0, 0 0, -30px -50px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .film-grain::after,
-  figure:has(> img.single_hero_round)::after { animation: none; }
 }
 
 /* Vary leaks and debris placement frame to frame so nothing repeats. */
