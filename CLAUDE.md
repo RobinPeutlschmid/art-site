@@ -6,8 +6,8 @@ Live at: https://www.robinpeutlschmid.cz
 
 ## Project structure
 - `config/_default/` — all site configuration (hugo.toml, languages.en.toml, menus.en.toml, params.toml, markup.toml)
-- `content/journal/` — art journal entries as page bundles (symlinked from Obsidian vault on E: drive, synced via sync-journal.sh)
-- `content/portfolio/` — portfolio entries divided into films/, vfx/, blender/, gamedev/ (symlinked from Obsidian vault on E: drive, synced via sync-portfolio.sh)
+- `content/journal/` — art journal entries as page bundles (symlinked from Obsidian vault on E: drive, copied by ./publish)
+- `content/portfolio/` — portfolio entries divided into films/, vfx/, blender/, gamedev/ (symlinked from Obsidian vault on E: drive, copied by ./publish)
 - `content/about.md` — about page
 - `assets/img/` — site-level images (profile photo etc.)
 - `layouts/` — custom template overrides and shortcodes
@@ -41,7 +41,7 @@ Direction agreed with Robin, made with the unslop skill. Goal: represent Robin a
 - Wipe (`partials/wipe.html`) appears by file name alone: `final*` (or `after*`) plus any of `clay*`, `wire*`, `plate*`, `before*` in the entry folder, same frame size. A `clay_fit.png` style name (screenshot scaled and padded to the final frame) wins over the raw file. Several shots in one entry: `NAME_before` + `NAME_after` pairs, in name order
 - Video (`partials/video.html`): local poster (the entry's cover), YouTube only loads on click. A bare YouTube link on its own line works the same as `youtubeLite`
 - About page: everything is front matter in `content/about.md`, rendered by `layouts/_default/about.html`
-- The repo is PUBLIC and the vault may hold a CV with a phone number: PDFs are excluded in both sync scripts and .gitignore
+- The repo is PUBLIC and the vault may hold a CV with a phone number: PDFs are excluded in ./publish and .gitignore
 - Missing images and an unfilled `VIDEO_ID` are left out of the page with a build warning
 - Headless screenshots: lazy images often render blank; test on a copy with loading=lazy replaced by eager
 
@@ -75,10 +75,9 @@ Direction agreed with Robin, made with the unslop skill. Goal: represent Robin a
 
 ## Workflow
 1. Write journal entries in Obsidian on Windows (E:\Dokumenty\PersonalProjects\Obsidian\Robin\Art Journal)
-2. Run ./sync-journal.sh to sync, commit, and push — GitHub Actions deploys automatically
-3. Write portfolio entries in Obsidian on Windows (E:\Dokumenty\PersonalProjects\Obsidian\Robin\Portfolio), one folder per entry inside films/, vfx/, blender/, or gamedev/ — use the _Templates/portfolio_entry.md template (title, description, featureimage, weight, draft)
-4. Run ./sync-portfolio.sh to sync, commit, and push
-5. For config/layout changes, or editing category framing text (content/portfolio/*/_index.md): edit directly in WSL, git add/commit/push manually
+2. Write portfolio entries in Obsidian on Windows (E:\Dokumenty\PersonalProjects\Obsidian\Robin\Portfolio), one folder per entry inside films/, vfx/, blender/, or gamedev/ — use the _Templates/portfolio_entry.md template (title, description, featureimage, weight, draft)
+3. Run `./publish` (or double-click `publish.cmd` on Windows). It copies both vault folders, shrinks images over 2560 px (which also drops EXIF/GPS), lists changes and problems, opens a preview, and on "y" commits `content/`, pushes and waits for the deploy. The vault is never modified
+4. `./publish` commits everything changed under `content/`, including `about.md`, the home page and category `_index.md` files. For config/layout changes: git add/commit/push manually
 
 ## Git
 - Remote: https://github.com/RobinPeutlschmid/art-site
@@ -88,9 +87,9 @@ Direction agreed with Robin, made with the unslop skill. Goal: represent Robin a
 - content/.obsidian/ is gitignored
 
 ## Known gotchas
+- `./publish` is plain Python with no packages; Hugo does the image resizing. Originals published before it existed stay full size in git. Test it on a clone with `ART_VAULT=/path/to/copy ART_NO_BROWSER=1`
 - Hugo TOML is case-sensitive and fails silently on typos — always run hugo server to validate
 - Images in static/ are NOT processed (no WebP, no resize) — use assets/ or page bundles
 - Theme updates via: git submodule update --remote --merge
 - Do not run apt install hugo — the apt version is outdated and not Extended
-- The sync-journal.sh script excludes _Templates/ and .obsidian/ from rsync
-- The sync-portfolio.sh script additionally excludes _index.md from rsync, so it never deletes the category index pages (content/portfolio/*/_index.md) — those are edited directly in the repo, not from Obsidian
+- `./publish` skips _Templates/, .obsidian/ and _index.md, so it never deletes the category index pages (content/portfolio/*/_index.md) — those are edited directly in the repo, not from Obsidian
