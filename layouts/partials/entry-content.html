@@ -2,8 +2,7 @@
       videos and images are lifted out of their paragraphs, and images that
       follow each other are wrapped in one justified .row. */ -}}
 {{- $c := .Content -}}
-{{- $c = replaceRE `<p>\s*((?:<figure class="still"[\s\S]*?</figure>\s*(?:<br\s*/?>\s*)?)+)</p>` "$1" $c -}}
-{{- $c = replaceRE `<p>\s*(<a class="video"[\s\S]*?</a>)\s*</p>` "$1" $c -}}
-{{- $c = replaceRE `(</figure>)\s*<br\s*/?>` "$1" $c -}}
+{{- $c = replaceRE `<p>\s*((?:(?:<figure class="still"[\s\S]*?</figure>|<a class="video"[\s\S]*?</a>)\s*(?:<br\s*/?>\s*)?)+)</p>` "$1" $c -}}
+{{- $c = replaceRE `(</figure>|</svg>[^<]*</span></a>)\s*<br\s*/?>` "$1" $c -}}
 {{- $c = replaceRE `((?:<figure class="still"[\s\S]*?</figure>\s*)+)` "<div class=\"row row--stills\">$1</div>" $c -}}
 {{- return ($c | safeHTML) -}}

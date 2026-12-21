@@ -4,6 +4,8 @@ description: My debut short film, made with the help of the LEMMA laboratory at 
 featureimage: cover.jpg
 weight: 10
 draft: false
+role: Direction, Writing, Acting, Editing, Color Grade, VFX compositing
+festival: FFFIMU, top 5 in the judges' vote
 ---
 Ash, an art student, desperately struggles to complete a self-portrait for a prestigious art competition. But every brushstroke reveals something wrong - in the canvas's reflection, they don't see their own face, only a hazy, distorted version of themselves. Traumatized by childhood memories and their teacher's merciless criticism threatening expulsion, Ash begins seeing this unsettling distortion everywhere - in mirrors, windows, every reflective surface.
 

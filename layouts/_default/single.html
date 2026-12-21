@@ -7,10 +7,10 @@
       {{ if $work }}{{ with .Description }}<p class="page-lead">{{ . }}</p>{{ end }}
       {{ else if and (eq .Section "journal") (not .Date.IsZero) }}<p class="page-lead"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time></p>{{ end }}
     </div>
-    {{/* Optional front matter: role, tools, team, year (text or a list). */}}
-    {{ if or .Params.role .Params.tools .Params.team .Params.year }}
+    {{/* Optional front matter: role, tools, team, models, festival, year (text or a list). */}}
+    {{ if or .Params.role .Params.tools .Params.team .Params.models .Params.festival .Params.year }}
     <dl class="credits">
-      {{ range $k := slice "role" "tools" "team" "year" }}
+      {{ range $k := slice "role" "tools" "team" "models" "festival" "year" }}
         {{ with index $.Params $k }}<div><dt>{{ title $k }}</dt><dd>{{ if reflect.IsSlice . }}{{ delimit . ", " }}{{ else }}{{ . }}{{ end }}</dd></div>{{ end }}
       {{ end }}
     </dl>

@@ -5,6 +5,8 @@ featureimage: finalgraded.png
 role: Story, partial modeling, scene arranging, animation, camera, particles, environment, lighting
 tools:
   - Blender
+models: Mostly licensed assets by other artists
+year: 2025
 weight: 10
 draft: false
 ---

@@ -23,6 +23,7 @@ main { flex: 1; width: 100%; max-width: 1568px; margin: 0 auto; padding: 0 var(-
 img { display: block; max-width: 100%; height: auto; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 h1, h2, h3, h4 { font-weight: 500; text-wrap: balance; }
+h1, .block-head h2 { font-family: "Recia", "Plus Jakarta Sans", serif; }
 a { color: inherit; text-decoration-color: rgb(255 255 255 / 0.35); text-underline-offset: 4px; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--edge); outline-offset: 4px; }
@@ -41,17 +42,18 @@ a:hover { text-decoration-color: currentColor; }
 
 /* Home: name and role beside the reel */
 .intro { display: grid; grid-template-columns: minmax(296px, 1fr) minmax(0, 3fr); gap: 48px; align-items: center; min-height: min(calc(100vh - 72px), 860px); padding-bottom: 48px; }
-.intro h1 { font-size: 48px; line-height: 54px; letter-spacing: -0.02em; }
+.intro h1 { font-size: 56px; line-height: 58px; letter-spacing: -0.02em; }
 .intro-role { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--text-2); }
+.intro-open { margin-top: 8px; color: var(--text-2); }
 .intro-links { margin-top: 32px; }
 .button { display: inline-block; padding: 10px 18px; border-radius: 4px; background: var(--text); color: #000; font-weight: 500; text-decoration: none; transition: background-color 150ms var(--ease); }
 .button:hover { background: #fff; }
 
 .block { padding-top: 72px; }
 .block-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; }
-.block-head h2 { font-size: 24px; line-height: 32px; }
+.block-head h2 { font-size: 28px; line-height: 32px; }
 .block-head h2 a { text-decoration: none; }
-.page-title, .entry h1 { font-size: 40px; line-height: 48px; letter-spacing: -0.02em; }
+.page-title, .entry h1 { font-size: 48px; line-height: 48px; letter-spacing: -0.02em; }
 .page-title { padding-top: 56px; }
 .page-lead { margin-top: 12px; max-width: 40rem; font-size: 18px; line-height: 28px; color: var(--text-2); }
 .page-lead + .row, .page-lead + .log, .page-title + .log { margin-top: 48px; }
@@ -109,6 +111,7 @@ a:hover { text-decoration-color: currentColor; }
 .next { display: flex; justify-content: space-between; gap: 24px; margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--line); }
 
 /* About */
+.about-head { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 32px 64px; align-items: end; padding-top: 24px; }
 .cv { display: grid; gap: 48px; margin-top: 56px; }
 .cv section { display: grid; grid-template-columns: 200px minmax(0, 42rem); gap: 16px 48px; padding-top: 24px; border-top: 1px solid var(--line); }
 .cv h2 { font-size: 16px; line-height: 26px; }
@@ -162,6 +165,9 @@ a:hover { text-decoration-color: currentColor; }
   .row--stills { --h: 200px; --max: 200vh; gap: 16px 4px; }
   .block { padding-top: 56px; }
   .log a { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .about-head { grid-template-columns: minmax(0, 1fr); padding-top: 32px; }
+  .about-head img { width: 180px; order: -1; }
+  .about-head .page-title { padding-top: 0; }
   .cv section { grid-template-columns: minmax(0, 1fr); }
   .log-strip { margin-top: 12px; height: 110px; }
   .log-strip img { height: 110px; }

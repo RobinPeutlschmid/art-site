@@ -35,3 +35,8 @@ pluralizeListTitles = false
 [[cascade]]
   [cascade.build]
     publishResources = false
+
+# Let the build accept the Recia font file from Fontshare
+# (layouts/partials/site/title-font.html); Hugo cannot sniff woff2 itself.
+[security.http]
+  mediaTypes = ['^font/woff2$']

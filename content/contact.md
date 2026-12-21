@@ -6,7 +6,7 @@ title = 'Contact'
 
 Creating films, games, pictures. Whatever I get my hands on.
 
-Get in touch or follow my work:
+I'm open to internships and freelance work. Get in touch or follow my work:
 
 - **Email** — [rpeutlschmid@gmail.com](mailto:rpeutlschmid@gmail.com)
 - **Instagram** — [@r0bin_p](https://instagram.com/r0bin_p)

@@ -1,0 +1,15 @@
+{{- /* Recia Medium, fetched from Fontshare while building and served from our own
+      site. Its licence allows that, but not committing the file to a public
+      repo. If Fontshare is unreachable, titles fall back to Plus Jakarta Sans. */ -}}
+{{- $font := false -}}
+{{- with try (resources.GetRemote "https://api.fontshare.com/v2/css?f[]=recia@500&display=swap") -}}
+  {{- with .Value -}}
+    {{- with index (findRESubmatch `url\('(//cdn\.fontshare\.com/[^']+\.woff2)'\)` .Content 1) 0 -}}
+      {{- with try (resources.GetRemote (printf "https:%s" (index . 1))) -}}
+        {{- with .Value -}}{{- $font = . | resources.Copy "fonts/recia-medium.woff2" | fingerprint -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $font -}}{{- warnf "Recia could not be fetched from Fontshare; titles use the fallback font" -}}{{- end -}}
+{{- return $font -}}

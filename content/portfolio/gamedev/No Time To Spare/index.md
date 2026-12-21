@@ -6,7 +6,7 @@ weight: 10
 draft: false
 ---
 
-[Link here.](https://nickada.itch.io/no-time-to-spare)
+{{< itch id="4792302" url="https://nickada.itch.io/no-time-to-spare" title="No Time To Spare by NICK ADA, robin, RENÉ" >}}
 
 This Building is Rotten. Everybody's clock is ticking. Everything will burn.
 # Get out.
