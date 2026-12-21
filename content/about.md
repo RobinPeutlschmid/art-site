@@ -28,11 +28,11 @@ sections:
       - what: 3D
         detail: Blender, Substance Painter, Autodesk Inventor
       - what: Compositing
-        detail: Fusion
+        detail: Fusion, After Effects
       - what: Game engines
         detail: Unreal Engine 5, Unity
       - what: Code
-        detail: Blueprint, C, Python
+        detail: Python, C, C#, Bash
       - what: Production
         detail: YouTrack, Perforce, Trello
   - title: Languages

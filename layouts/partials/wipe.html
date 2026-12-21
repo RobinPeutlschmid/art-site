@@ -1,26 +1,40 @@
-{{/* Before/after wipe, built from file names alone. Put a finished frame named
-     final... (or after...) in the entry's folder next to any of: clay..., wire...,
-     plate..., before... Same camera and frame size for all of them. */}}
+{{/* Before/after wipes, built from file names alone (same camera and frame size):
+     One shot:      final... (or after...) next to any of plate, before, clay, wire
+     Many shots:    NAME_before and NAME_after for each, in name order
+     "clay_fit.png" (scaled and padded to match the final) wins over "clay.png". */}}
+{{- $page := . -}}
 {{- $imgs := .Resources.ByType "image" -}}
-{{- $after := or ($imgs.GetMatch "final*.*") ($imgs.GetMatch "after*.*") -}}
+{{- $sets := slice -}}
 {{- $layers := slice -}}
 {{- range slice (slice "plate" "Plate") (slice "before" "Before") (slice "clay" "Clay") (slice "wire" "Wireframe") -}}
-  {{- $label := index . 1 -}}
-  {{- $n := index . 0 -}}
-  {{- /* "clay_fit.png" (scaled and padded to match the final) wins over "clay.png" */ -}}
+  {{- $n := index . 0 -}}{{- $label := index . 1 -}}
   {{- with or ($imgs.GetMatch (printf "%s*_fit.*" $n)) ($imgs.GetMatch (printf "%s*.*" $n)) -}}{{- $layers = $layers | append (dict "res" . "label" $label) -}}{{- end -}}
 {{- end -}}
+{{- with $imgs.GetMatch "final*.*" -}}
+  {{- $sets = $sets | append (dict "after" . "layers" $layers "end" "Final") -}}
+{{- else with $imgs.GetMatch "after*.*" -}}
+  {{- $sets = $sets | append (dict "after" . "layers" $layers "end" "After") -}}
+{{- end -}}
+{{- range $imgs.Match "*_after.*" -}}
+  {{- $base := index (findRESubmatch `(?i)^(.*)_after\.[^.]+$` .Name 1) 0 1 -}}
+  {{- $b := $imgs.GetMatch (printf "%s_before.*" $base) -}}
+  {{- if $b -}}
+    {{- $sets = $sets | append (dict "after" . "layers" (slice (dict "res" $b "label" "Before")) "end" "After") -}}
+  {{- else -}}{{- warnf "wipe: %q has no matching %s_before image in %s" .Name $base $page.File.Path -}}{{- end -}}
+{{- end -}}
+{{- range $sets -}}
+{{- $after := .after -}}{{- $layers := .layers -}}{{- $end := .end -}}
 {{- if and $after $layers -}}
   {{- $f := partial "img/responsive.html" (dict "res" $after) -}}
   {{- $ar := div (float $f.width) $f.height -}}
   {{- $sizes := printf "min(94vw, 1312px, calc(82vh * %.3f))" $ar -}}
 <section class="wipe" data-wipe style="--ar:{{ printf "%.4f" $ar }}">
   <div class="wipe-frame">
-    <img src="{{ $f.src }}" srcset="{{ $f.srcset }}" sizes="{{ $sizes }}" width="{{ $f.width }}" height="{{ $f.height }}" alt="{{ .Title }}, final frame">
+    <img src="{{ $f.src }}" srcset="{{ $f.srcset }}" sizes="{{ $sizes }}" width="{{ $f.width }}" height="{{ $f.height }}" alt="{{ $page.Title }}, {{ lower $end }}">
     {{- range $i, $l := $layers }}
     {{- $g := partial "img/responsive.html" (dict "res" .res) }}
-    {{- if gt (math.Abs (sub (div (float $g.width) $g.height) $ar)) 0.02 }}{{ warnf "wipe: %q has a different shape than the final frame in %s" .label $.File.Path }}{{ end }}
-    <img class="wipe-over" data-layer="{{ $i }}"{{ if $i }} hidden{{ end }} src="{{ $g.src }}" srcset="{{ $g.srcset }}" sizes="{{ $sizes }}" width="{{ $g.width }}" height="{{ $g.height }}" alt="{{ $.Title }}, {{ lower .label }}">
+    {{- if gt (math.Abs (sub (div (float $g.width) $g.height) $ar)) 0.02 }}{{ warnf "wipe: %q has a different shape than the final frame in %s" .label $page.File.Path }}{{ end }}
+    <img class="wipe-over" data-layer="{{ $i }}"{{ if $i }} hidden{{ end }} src="{{ $g.src }}" srcset="{{ $g.srcset }}" sizes="{{ $sizes }}" width="{{ $g.width }}" height="{{ $g.height }}" alt="{{ $page.Title }}, {{ lower .label }}">
     {{- end }}
     <span class="wipe-line" aria-hidden="true"></span>
     <input type="range" min="0" max="100" step="0.1" value="50" aria-label="Wipe between the stages and the final frame">
@@ -31,7 +45,8 @@
       <button type="button" data-show="{{ $i }}" aria-pressed="{{ if $i }}false{{ else }}true{{ end }}">{{ .label }}</button>
     {{- end }}
     </div>
-    <span>Final</span>
+    <span>{{ $end }}</span>
   </div>
 </section>
+{{- end -}}
 {{- end -}}

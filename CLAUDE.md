@@ -38,7 +38,7 @@ Direction agreed with Robin, made with the unslop skill. Goal: represent Robin a
 - `.row` = justified rows: items grow by aspect ratio (`--ar`), so a row shares one height with nothing cropped. Used for covers (`partials/portfolio/cards.html`) and stills
 - Home (`layouts/index.html`): reel and selected work come from `reel` and `pinned` in `content/_index.md`
 - Entries (`_default/single.html`): title, description, optional credits from front matter (`role`, `tools`, `team`, `models`, `festival`, `year`, text or list), wipe, content. `partials/entry-content.html` lifts images/videos out of paragraphs and groups neighbouring images into rows
-- Wipe (`partials/wipe.html`) appears by file name alone: `final*` (or `after*`) plus any of `clay*`, `wire*`, `plate*`, `before*` in the entry folder, same frame size. A `clay_fit.png` style name (screenshot scaled and padded to the final frame) wins over the raw file
+- Wipe (`partials/wipe.html`) appears by file name alone: `final*` (or `after*`) plus any of `clay*`, `wire*`, `plate*`, `before*` in the entry folder, same frame size. A `clay_fit.png` style name (screenshot scaled and padded to the final frame) wins over the raw file. Several shots in one entry: `NAME_before` + `NAME_after` pairs, in name order
 - Video (`partials/video.html`): local poster (the entry's cover), YouTube only loads on click. A bare YouTube link on its own line works the same as `youtubeLite`
 - About page: everything is front matter in `content/about.md`, rendered by `layouts/_default/about.html`
 - The repo is PUBLIC and the vault may hold a CV with a phone number: PDFs are excluded in both sync scripts and .gitignore
