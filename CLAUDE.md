@@ -6,8 +6,8 @@ Live at: https://www.robinpeutlschmid.cz
 
 ## Project structure
 - `config/_default/` — all site configuration (hugo.toml, languages.en.toml, menus.en.toml, params.toml, markup.toml)
-- `content/journal/` — art journal entries as page bundles (symlinked from Obsidian vault on E: drive, copied by ./publish)
-- `content/portfolio/` — portfolio entries divided into films/, vfx/, blender/, gamedev/ (symlinked from Obsidian vault on E: drive, copied by ./publish)
+- `content/journal/` — art journal entries as page bundles (copied from the Obsidian vault on the E: drive by ./publish)
+- `content/portfolio/` — portfolio entries divided into films/, vfx/, blender/, gamedev/ (copied from the Obsidian vault on the E: drive by ./publish)
 - `content/about.md` — about page
 - `assets/img/` — site-level images (profile photo etc.)
 - `layouts/` — custom template overrides and shortcodes
@@ -32,7 +32,7 @@ Blowfish is still installed as a git submodule (themes/blowfish) but only suppli
 ## Design ("grading room with the lights off")
 Direction agreed with Robin, made with the unslop skill. Goal: represent Robin as a "VFX generalist with a focus on 3D" while studying. English only. The old film-strip design is in git history before the redesign.
 - True black page and untinted greys, so nothing shifts the colour of the work and black bars baked into film stills vanish. NEVER put grain, dirt, filters, tints or crops on the work
-- One accent, amber `--edge`, only for edge numbers, the wipe line and focus outlines. One typeface, Plus Jakarta Sans (Robin's choice, self-hosted in assets/fonts), weights 400/500, plus Recia Medium for h1 and block headings. Recia's licence (ITF FFL) allows self-hosting on the site but NOT putting the file in a public repo, so `partials/site/title-font.html` downloads it from Fontshare at build time. Never commit it, subset it or convert it
+- One accent, amber `--edge`, only for edge numbers, the wipe line and focus outlines. Text typeface: Plus Jakarta Sans (Robin's choice, self-hosted in assets/fonts), weights 400/500, plus Recia Medium for h1 and block headings. Recia's licence (ITF FFL) allows self-hosting on the site but NOT putting the file in a public repo, so `partials/site/title-font.html` downloads it from Fontshare at build time. Never commit it, subset it or convert it
 - Signature: film "edge print" (entry title + still number) running up the right side of each still
 - Styles in `assets/css/site.css`, behaviour in `assets/js/site.js` (video, wipe, large view). No Tailwind
 - `.row` = justified rows: items grow by aspect ratio (`--ar`), so a row shares one height with nothing cropped. Used for covers (`partials/portfolio/cards.html`) and stills
@@ -85,6 +85,20 @@ Direction agreed with Robin, made with the unslop skill. Goal: represent Robin a
 - themes/blowfish is a git submodule — stage with care, never edit inside it
 - public/ and resources/_gen/ are gitignored (build output)
 - content/.obsidian/ is gitignored
+
+## Status (2026-12-22)
+Done and live: broken image fix, full redesign, About page, Recia titles, Noir Blood Bath wipe, "Need A Hand?" (folder `blender/The First Hand Shake`) second on the home page, `./publish`.
+
+Open, waiting on Robin:
+- First real run of `./publish` (so far tested on a copy only). Expect one small change: an empty `role:` in the journal entry TheGameIsDone
+- Judgement: fill in the YouTube `VIDEO_ID` or delete the line
+- Le Chat Noir: add the missing `cover.png` or delete the line
+- Noir Blood Bath: older stills have "[WIP]" text burned in, clean exports needed
+- Glitcher: grey text box instead of a cover, on purpose for now
+- Credits (`role`, `tools`...) missing on Brothers and vfx/Odraz
+- New showreel planned for summer 2027: change `reel.id` in `content/_index.md`
+
+Decided against: a colour grading before/after entry (Robin does not want to show that film), Czech version, site search, AVIF.
 
 ## Known gotchas
 - `./publish` is plain Python with no packages; Hugo does the image resizing. Originals published before it existed stay full size in git. Test it on a clone with `ART_VAULT=/path/to/copy ART_NO_BROWSER=1`
