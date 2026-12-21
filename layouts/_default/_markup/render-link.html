@@ -1,0 +1,15 @@
+{{- /* A YouTube link pasted on its own becomes a player; other links are plain. */ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $id := "" -}}
+{{- if eq (.PlainText | htmlUnescape) .Destination -}}
+  {{- if in $u.Host "youtu.be" -}}{{- $id = strings.TrimPrefix "/" $u.Path -}}
+  {{- else if in $u.Host "youtube.com" -}}{{- $id = $u.Query.Get "v" -}}{{- end -}}
+{{- end -}}
+{{- if $id -}}
+  {{- $start := $u.Query.Get "t" | strings.TrimSuffix "s" -}}
+  {{- partial "page-video.html" (dict "page" .Page "id" $id "params" (cond (ne $start "") (printf "start=%s" $start) "")) -}}
+{{- else if .Text -}}
+  {{- $text := .Text -}}
+  {{- if eq (.PlainText | htmlUnescape) .Destination -}}{{- $text = strings.TrimSuffix "/" (printf "%s%s" $u.Host $u.Path) -}}{{- end -}}
+  <a href="{{ .Destination | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ $text }}</a>
+{{- end -}}

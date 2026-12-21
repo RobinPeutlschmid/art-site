@@ -1,0 +1,33 @@
+{{ define "main" }}
+{{ $work := eq .Section "portfolio" }}
+<article class="entry">
+  <header class="entry-head">
+    <div>
+      <h1>{{ .Title }}</h1>
+      {{ if $work }}{{ with .Description }}<p class="page-lead">{{ . }}</p>{{ end }}
+      {{ else if and (eq .Section "journal") (not .Date.IsZero) }}<p class="page-lead"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time></p>{{ end }}
+    </div>
+    {{/* Optional front matter: role, tools, team, year (text or a list). */}}
+    {{ if or .Params.role .Params.tools .Params.team .Params.year }}
+    <dl class="credits">
+      {{ range $k := slice "role" "tools" "team" "year" }}
+        {{ with index $.Params $k }}<div><dt>{{ title $k }}</dt><dd>{{ if reflect.IsSlice . }}{{ delimit . ", " }}{{ else }}{{ . }}{{ end }}</dd></div>{{ end }}
+      {{ end }}
+    </dl>
+    {{ end }}
+  </header>
+  {{ if $work }}{{ partial "wipe.html" . }}{{ end }}
+  <div class="entry-body">{{ partial "entry-content.html" . }}</div>
+  {{ with .Params.tags }}<p class="tags">{{ range . }}<a href="{{ printf "tags/%s" (urlize .) | relURL }}">{{ . }}</a>{{ end }}</p>{{ end }}
+</article>
+{{ if in (slice "portfolio" "journal") .Section }}
+{{ $sib := cond $work .Parent.Pages.ByWeight .CurrentSection.Pages }}
+{{ $next := "" }}{{ $seen := false }}
+{{ range $sib }}{{ if and $seen (not $next) }}{{ $next = . }}{{ end }}{{ if eq . $ }}{{ $seen = true }}{{ end }}{{ end }}
+{{ if and (not $next) (gt (len $sib) 1) }}{{ $next = index $sib 0 }}{{ end }}
+<nav class="next" aria-label="Entries">
+  <a href="{{ .Parent.RelPermalink }}">{{ if $work }}All {{ .Parent.Title }}{{ else }}All entries{{ end }}</a>
+  {{ with $next }}<a href="{{ .RelPermalink }}">Next, {{ .Title }}</a>{{ end }}
+</nav>
+{{ end }}
+{{ end }}

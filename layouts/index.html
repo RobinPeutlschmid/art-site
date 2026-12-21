@@ -1,0 +1,18 @@
+{{ define "main" }}
+<section class="intro">
+  <div class="intro-text">
+    <h1>Robin Peutlschmid</h1>
+    <p class="intro-role">VFX generalist with a focus on 3D</p>
+    <p class="intro-links"><a class="button" href="{{ "contact" | relURL }}">Contact</a></p>
+  </div>
+  {{ with .Params.reel }}
+    {{ $poster := "" }}
+    {{ with site.GetPage .poster_page }}{{ $poster = .Resources.Get $.Params.reel.poster }}{{ end }}
+    {{ partial "video.html" (dict "id" .id "poster" $poster "label" "Play showreel" "eager" true "sizes" "(min-width: 900px) 72vw, 100vw") }}
+  {{ end }}
+</section>
+<section class="block">
+  <div class="block-head"><h2>Selected work</h2><a href="{{ "portfolio" | relURL }}">All work</a></div>
+  {{ partial "portfolio/cards.html" (dict "kind" true "pages" (partial "portfolio/resolve-pinned.html" .)) }}
+</section>
+{{ end }}

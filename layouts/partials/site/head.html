@@ -1,0 +1,45 @@
+{{- $name := "Robin Peutlschmid" -}}
+{{- $title := cond .IsHome (printf "%s, VFX generalist" $name) (printf "%s, %s" .Title $name) -}}
+{{- $desc := .Description | default (cond .IsHome site.Params.description (printf "%s by %s" .Title $name)) -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $desc }}">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:site_name" content="{{ $name }}">
+{{- $img := "" -}}
+{{- if .IsHome -}}
+  {{- with .Params.reel -}}{{- with site.GetPage .poster_page -}}{{- $img = .Resources.Get $.Params.reel.poster -}}{{- end -}}{{- end -}}
+{{- else if ne .Kind "404" -}}
+  {{- $img = (partial "portfolio/feature-image.html" .).res -}}
+{{- end -}}
+{{- /* Share image: a small JPEG, never the original (those run to 6 MB). */ -}}
+{{- with $img }}{{ if and (eq .ResourceType "image") (not (in (slice "svg" "gif") .MediaType.SubType)) }}
+{{- $og := .Fit "1200x1200 jpg q82" }}
+<meta property="og:image" content="{{ $og.Permalink }}">
+<meta property="og:image:width" content="{{ $og.Width }}">
+<meta property="og:image:height" content="{{ $og.Height }}">
+<meta name="twitter:card" content="summary_large_image">
+{{- end }}{{ end }}
+{{- $font := resources.Get "fonts/fg-latin.woff2" | fingerprint }}
+{{- $fontx := resources.Get "fonts/fg-latin-ext.woff2" | fingerprint }}
+<link rel="preload" href="{{ $font.RelPermalink }}" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Familjen Grotesk";src:url({{ $font.RelPermalink }}) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url({{ $fontx.RelPermalink }}) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F}
+</style>
+{{- $css := resources.Get "css/site.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- $js := resources.Get "js/site.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+{{- range .AlternativeOutputFormats }}
+<link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .RelPermalink }}" title="{{ $name }}">
+{{- end }}
+<link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="32x32">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">

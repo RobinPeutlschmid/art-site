@@ -1,0 +1,29 @@
+{{ define "main" }}
+<h1 class="page-title">{{ .Title }}</h1>
+{{ with .Content }}<div class="page-lead">{{ . }}</div>{{ end }}
+{{ if eq .Kind "taxonomy" }}
+<p class="tags">{{ range .Pages.ByTitle }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</p>
+{{ else }}
+<ol class="log">
+{{ range .Pages }}
+  {{ $imgs := .Resources.ByType "image" }}
+  <li>
+    <a href="{{ .RelPermalink }}">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+      <h2>{{ .Title }}</h2>
+      {{ with $imgs }}
+      <span class="log-strip">
+        {{ range first 5 . }}
+        {{ $r := . }}{{ if in (slice "jpeg" "tiff") .MediaType.SubType }}{{ $r = .Filter images.AutoOrient }}{{ end }}
+        {{ if not (in (slice "svg" "gif") .MediaType.SubType) }}
+        {{ $t := $r.Process "resize x300 webp q75 CatmullRom" }}
+        <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy" decoding="async">
+        {{ end }}{{ end }}
+      </span>
+      {{ end }}
+    </a>
+  </li>
+{{ end }}
+</ol>
+{{ end }}
+{{ end }}

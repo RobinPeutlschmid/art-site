@@ -1,0 +1,165 @@
+/* The page is a grading room with the lights off: true black, untinted greys,
+   so nothing shifts the colour of the work and the black bars baked into film
+   stills disappear. Colour lives only in the work. The one accent is the amber
+   of film edge print, used for edge numbers, the wipe line and focus. */
+:root {
+  --bg: #000;
+  --raise: #1c1c1c;
+  --line: rgb(255 255 255 / 0.12);
+  --text: #e4e4e4;
+  --text-2: #a6a6a6;
+  --edge: #e39a35;
+  --pad: 64px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  color: var(--text); background: var(--bg);
+  font: 400 17px/26px "Familjen Grotesk", system-ui, sans-serif;
+}
+main { flex: 1; width: 100%; max-width: 1568px; margin: 0 auto; padding: 0 var(--pad) 96px; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+h1, h2, h3, h4 { font-weight: 500; text-wrap: balance; }
+a { color: inherit; text-decoration-color: rgb(255 255 255 / 0.35); text-underline-offset: 4px; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--edge); outline-offset: 4px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 2; background: var(--bg); padding: 8px 12px; }
+
+/* Header and footer */
+.top, .foot { width: 100%; max-width: 1568px; margin: 0 auto; padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.top { height: 72px; }
+.top a { text-decoration: none; }
+.top-name { font-weight: 500; }
+.top nav { display: flex; gap: 28px; }
+.top nav a { color: var(--text-2); padding: 8px 0; }
+.top nav a:hover, .top nav a[aria-current] { color: var(--text); }
+.foot { padding-top: 24px; padding-bottom: 32px; color: var(--text-2); font-size: 15px; }
+
+/* Home: name and role beside the reel */
+.intro { display: grid; grid-template-columns: minmax(296px, 1fr) minmax(0, 3fr); gap: 48px; align-items: center; min-height: min(calc(100vh - 72px), 860px); padding-bottom: 48px; }
+.intro h1 { font-size: 52px; line-height: 54px; letter-spacing: -0.02em; }
+.intro-role { margin-top: 16px; font-size: 20px; line-height: 28px; color: var(--text-2); }
+.intro-links { margin-top: 32px; }
+.button { display: inline-block; padding: 10px 18px; border-radius: 4px; background: var(--text); color: #000; font-weight: 500; text-decoration: none; transition: background-color 150ms var(--ease); }
+.button:hover { background: #fff; }
+
+.block { padding-top: 72px; }
+.block-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; }
+.block-head h2 { font-size: 24px; line-height: 32px; }
+.block-head h2 a { text-decoration: none; }
+.page-title, .entry h1 { font-size: 44px; line-height: 48px; letter-spacing: -0.02em; }
+.page-title { padding-top: 56px; }
+.page-lead { margin-top: 12px; max-width: 40rem; font-size: 20px; line-height: 28px; color: var(--text-2); }
+.page-lead + .row, .page-lead + .log, .page-title + .log { margin-top: 48px; }
+
+/* Justified rows. Each item grows in proportion to its aspect ratio (--ar), so
+   everything in a row ends up the same height without cropping. --gut is fixed
+   space beside the image (edge print) and stays out of the ratio. (x100: a
+   grow total below 1 would leave a lone portrait image short of the row.) */
+.row { --h: 340px; --max: 62vh; --gut: 0px; display: flex; flex-wrap: wrap; gap: 40px 24px; list-style: none; padding: 0; }
+.row > * { flex: calc(var(--ar, 1.6) * 100) 1 calc(var(--ar, 1.6) * var(--h) + var(--gut)); max-width: min(100%, calc(var(--ar, 1.6) * var(--max) + var(--gut))); min-width: 0; }
+.row img { width: 100%; }
+
+.row--cards a { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; text-decoration: none; }
+.row--cards img, .card-text { grid-column: 1 / -1; margin-bottom: 12px; }
+.card-text { aspect-ratio: var(--ar); padding: 24px; background: var(--raise); color: var(--text-2); font-size: 20px; line-height: 28px; overflow: hidden; }
+.card-title { font-weight: 500; }
+.card-kind { color: var(--text-2); }
+.row--cards a:hover .card-title { text-decoration: underline; text-decoration-thickness: 1px; }
+
+/* Video */
+.video { position: relative; display: block; text-decoration: none; }
+.video img, .video-player { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 0; background: var(--raise); }
+.video-play { position: absolute; left: 24px; bottom: 24px; display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 4px; background: var(--text); color: #000; font-weight: 500; transition: background-color 150ms var(--ease); }
+.video:hover .video-play { background: #fff; }
+
+/* Entries */
+.entry { padding-top: 56px; }
+.entry-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 32px 64px; align-items: end; margin-bottom: 48px; }
+.credits { display: grid; gap: 4px; }
+.credits div { display: grid; grid-template-columns: 72px 1fr; gap: 16px; }
+.credits dt { color: var(--text-2); }
+.entry-body > * + * { margin-top: 20px; }
+.entry-body > :is(p, ul, ol, blockquote, pre) { max-width: 42rem; }
+.entry-body > :is(h1, h2, h3, h4) { margin-top: 48px; font-size: 24px; line-height: 32px; letter-spacing: 0; }
+.entry-body > :is(.video, .row, iframe) { margin-top: 48px; }
+.entry-body > :is(.video, .row, iframe) + * { margin-top: 48px; }
+.entry-body > :first-child { margin-top: 0; }
+.entry-body ul, .entry-body ol { padding-left: 20px; }
+.entry-body li + li { margin-top: 8px; }
+.entry-body em { font-style: normal; color: var(--text-2); }
+.entry-body code { font-size: 0.88em; background: var(--raise); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+.entry-body pre { overflow-x: auto; padding: 16px; background: var(--raise); }
+.entry-body pre code { padding: 0; background: none; overflow-wrap: normal; }
+.entry-body .video, .wipe { max-width: calc(82vh * 1.7778); }
+
+.row--stills { --h: 440px; --max: 82vh; --gut: 28px; gap: 32px 12px; }
+.still { position: relative; padding-right: 28px; }
+.still a { display: block; cursor: zoom-in; }
+.still figcaption { margin-top: 8px; color: var(--text-2); font-size: 15px; line-height: 20px; }
+/* Edge print: runs up the side of the frame like the maker's numbers on film */
+.edge { position: absolute; top: 0; right: 0; width: 20px; display: flex; gap: 14px; writing-mode: vertical-rl; font-size: 12px; line-height: 20px; color: var(--edge); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.edge b { font-weight: 600; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 48px; color: var(--text-2); }
+.next { display: flex; justify-content: space-between; gap: 24px; margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--line); }
+
+/* Wipe */
+.wipe { --x: 50%; margin-bottom: 48px; max-width: min(100%, calc(82vh * var(--ar))); }
+.wipe-frame { position: relative; overflow: hidden; }
+.wipe-frame img { width: 100%; aspect-ratio: var(--ar); object-fit: cover; }
+.wipe-over { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.wipe-over[hidden] { display: none; }
+.wipe-line { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--edge); pointer-events: none; }
+.wipe input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.wipe-frame:has(input:focus-visible) { outline: 2px solid var(--edge); outline-offset: 4px; }
+.wipe-bar { display: flex; justify-content: space-between; margin-top: 12px; color: var(--text-2); }
+.wipe-stages { display: flex; gap: 20px; }
+.wipe button { padding: 0; border: 0; background: none; font: inherit; color: var(--text-2); cursor: pointer; text-underline-offset: 6px; }
+.wipe button:hover { color: var(--text); }
+.wipe button[aria-pressed="true"] { color: var(--text); text-decoration: underline; }
+
+/* Journal */
+.log { list-style: none; padding: 0; }
+.log li { border-top: 1px solid var(--line); }
+.log a { display: grid; grid-template-columns: 112px minmax(0, 1fr) minmax(0, 2fr); gap: 24px; padding: 24px 0; text-decoration: none; }
+.log time { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.log h2 { font-size: 20px; line-height: 26px; }
+.log a:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.log-strip { display: flex; gap: 8px; height: 150px; overflow: hidden; }
+.log-strip img { height: 150px; width: auto; max-width: none; flex: none; }
+
+/* Large still */
+.zoom { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; background: #000; color: var(--text); }
+.zoom[open] { display: grid; place-items: center; }
+.zoom img { max-width: 100%; max-height: calc(100vh - 48px); object-fit: contain; }
+.zoom button { position: absolute; top: 24px; right: 24px; padding: 8px 14px; border: 0; border-radius: 4px; background: var(--raise); color: var(--text); font: inherit; cursor: pointer; }
+
+@media (max-width: 899px) {
+  :root { --pad: 20px; }
+  .top { height: 64px; }
+  .top nav { gap: 18px; }
+  .intro { grid-template-columns: minmax(0, 1fr); gap: 32px; min-height: 0; padding: 32px 0 0; }
+  .intro h1 { font-size: 40px; line-height: 42px; }
+  .intro .video { margin: 0 calc(var(--pad) * -1); }
+  .page-title, .entry h1 { font-size: 36px; line-height: 40px; }
+  .page-title, .entry { padding-top: 32px; }
+  .entry-head { grid-template-columns: minmax(0, 1fr); margin-bottom: 32px; }
+  .row { --h: 200px; --max: 200vh; gap: 28px 16px; }
+  .row--stills { --h: 200px; --max: 200vh; gap: 16px 4px; }
+  .block { padding-top: 56px; }
+  .log a { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .log-strip { margin-top: 12px; height: 110px; }
+  .log-strip img { height: 110px; }
+  .video-play { left: 16px; bottom: 16px; }
+}
+@media (max-width: 480px) {
+  .top-name { font-size: 16px; }
+  .top nav { gap: 14px; font-size: 16px; }
+  .foot { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

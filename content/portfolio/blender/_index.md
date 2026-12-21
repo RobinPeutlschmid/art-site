@@ -1,7 +1,7 @@
 ---
-title: "Blender"
+title: "3D"
 description: "3D art, renders, and process work made in Blender."
-weight: 30
+weight: 20
 layout: category
 pinned:
   - /portfolio/blender/The Return

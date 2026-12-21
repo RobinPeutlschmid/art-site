@@ -1,7 +1,0 @@
-{{/* Single-column stack of film frames shared by the portfolio root and category index pages.
-     Expects a Pages collection (already sorted) in context. */}}
-<section class="film-stack w-full">
-  {{ range . }}
-    {{ partial "portfolio/featured-card.html" . }}
-  {{ end }}
-</section>

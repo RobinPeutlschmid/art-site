@@ -3,12 +3,13 @@ baseURL = "https://www.robinpeutlschmid.cz/"
 defaultContentLanguage = "en"
 enableRobotsTXT = true
 summaryLength = 0
+pluralizeListTitles = false
 
 [pagination]
   pagerSize = 10
 
 [outputs]
-  home = ["HTML", "RSS", "JSON"]
+  home = ["HTML", "RSS"]
 
 [taxonomies]
   tag = "tags"

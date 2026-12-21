@@ -13,8 +13,8 @@
 {{- $width := .Get "width" | default "552" -}}
 {{- $height := .Get "height" | default "167" -}}
 {{- $bg := .Get "bg_color" | default "000000" -}}
-{{- $fg := .Get "fg_color" | default "97bfb5" -}}
-{{- $link := .Get "link_color" | default "44c174" -}}
+{{- $fg := .Get "fg_color" | default "e4e4e4" -}}
+{{- $link := .Get "link_color" | default "e39a35" -}}
 {{- $border := .Get "border_color" | default "333333" -}}
 {{- if not $id -}}
   {{- errorf "itch shortcode: missing required `id` parameter (%s)" .Position -}}

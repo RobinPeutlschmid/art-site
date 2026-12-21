@@ -11,13 +11,9 @@
 # ordered by weight from lowest to highest.
 
 [[main]]
-  name = "Portfolio"
-  pageRef = "/"
+  name = "Work"
+  pageRef = "portfolio"
   weight = 10
-  # The portfolio lives on the home page; highlight this entry there and
-  # anywhere under /portfolio/ (see header/components/*-menu.html).
-  [main.params]
-    section = "portfolio"
 
 [[main]]
   name = "Journal"

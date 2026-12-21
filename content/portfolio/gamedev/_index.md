@@ -1,5 +1,5 @@
 ---
-title: "Game Dev"
+title: "Games"
 description: "Games and interactive projects, built solo and with teams."
 weight: 40
 layout: category

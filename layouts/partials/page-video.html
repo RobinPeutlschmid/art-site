@@ -1,0 +1,4 @@
+{{- /* A video inside an entry: the entry's cover is the poster. */ -}}
+{{- $reel := (site.Home.Params.reel).id -}}
+{{- $label := cond (eq .id $reel) "Play from the showreel" "Play video" -}}
+{{- partial "video.html" (dict "id" .id "params" .params "label" $label "poster" (partial "portfolio/feature-image.html" .page).res) -}}

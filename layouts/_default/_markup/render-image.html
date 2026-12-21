@@ -1,125 +1,25 @@
-{{- define "RenderImageSimple" -}}
-  {{- $imgObj := .imgObj -}}
-  {{- $src := .src -}}
-  {{- $alt := .alt -}}
-  <img
-    class="my-0 rounded-md"
-    loading="lazy"
-    decoding="async"
-    fetchpriority="low"
-    alt="{{ $alt }}"
-    src="{{ $src }}"
-    {{ with $imgObj -}}
-      {{ with $imgObj.Width }}width="{{ . }}"{{ end }}
-      {{ with $imgObj.Height }}height="{{ . }}"{{ end }}
-    {{- end }}>
-{{- end -}}
-
-{{- define "RenderImageResponsive" -}}
-  {{/* WebP srcset from img/responsive.html. `sizes` matches the film frame:
-       landscape images span the picture area (~800 CSS px max); portrait /
-       square ones are capped at 80vh tall (see .film-post-frame--tall), so
-       their displayed width is 80vh x aspect ratio. Zoom opens a <=2400px
-       WebP, not the multi-megabyte original. */}}
-  {{- $alt := .alt -}}
-  {{- $img := partial "img/responsive.html" (dict "res" .imgObj "oriented" true) -}}
-  {{- $sizes := "(min-width: 1024px) 800px, 92vw" -}}
-  {{- if and (not .landscape) $img.height -}}
-    {{- $sizes = printf "min(800px, 92vw, calc(80vh * %.3f))" (div (float $img.width) $img.height) -}}
-  {{- end -}}
-  <img
-    class="my-0 rounded-md"
-    loading="lazy"
-    decoding="async"
-    alt="{{ $alt }}"
-    width="{{ $img.width }}"
-    height="{{ $img.height }}"
-    src="{{ $img.src }}"
-    {{ with $img.srcset }}srcset="{{ . }}" sizes="{{ $sizes }}"{{ end }}
-    data-zoom-src="{{ $img.zoom }}">
-{{- end -}}
-
-{{- define "RenderImageCaption" -}}
-  {{- with .caption -}}
-    <figcaption>{{ . | markdownify }}</figcaption>
-  {{- end -}}
-{{- end -}}
-
-{{- $disableImageOptimizationMD := .Page.Site.Params.disableImageOptimizationMD | default false -}}
-{{- $urlStr := .Destination | safeURL -}}
-{{- $url := urls.Parse $urlStr -}}
-{{- $altText := .Text -}}
-{{- $caption := .Title -}}
-{{- $isRemote := findRE "^(https?|data)" $url.Scheme -}}
-{{- $resource := "" -}}
-
-{{- if not $isRemote -}}
-  {{/* Obsidian writes links as URL-escaped names ("Pasted%20image.png") and
-       sometimes as vault paths ("vfx/Odraz/cover.png"). Decode first, then try
-       the path as written, then just its file name inside this bundle. */}}
+{{- /* Every image in an entry becomes a "still": uncropped, opens large on
+      click, with film-style edge print beside it (entry title + still number).
+      Neighbouring stills are grouped into rows by partials/entry-content.html. */ -}}
+{{- $url := urls.Parse .Destination -}}
+{{- $alt := .PlainText -}}
+{{- /* Obsidian writes image widths into the alt text: ![411](x.png) */ -}}
+{{- if or (not $alt) (findRE `^\d+(x\d+)?$` $alt) -}}{{- $alt = printf "%s, still %d" .Page.Title (add .Ordinal 1) -}}{{- end -}}
+{{- $res := "" -}}
+{{- if not $url.Scheme -}}
+  {{- /* Obsidian writes links as URL-escaped names ("Pasted%20image.png") and
+        sometimes as vault paths ("vfx/Odraz/cover.png"). Decode first, then
+        try the path as written, then just its file name in this bundle. */ -}}
   {{- $path := urls.PathUnescape $url.Path -}}
-  {{- $resource = or ($.Page.Resources.Get $path) (resources.Get $path) ($.Page.Resources.Get (path.Base $path)) -}}
-  {{/* Apply EXIF orientation so portrait photos (e.g. iPhone JPGs with an
-       orientation flag) don't render sideways and are classified by their
-       real shape below. Only JPEG/TIFF carry it — skipping PNGs avoids a
-       pointless full-size re-encode. */}}
-  {{- with $resource -}}
-    {{- if and (eq .ResourceType "image") (in (slice "jpeg" "tiff") .MediaType.SubType) -}}
-      {{- $resource = .Filter images.AutoOrient -}}
-    {{- end -}}
-  {{- end -}}
+  {{- $res = or (.Page.Resources.Get $path) (resources.Get $path) (.Page.Resources.Get (path.Base $path)) -}}
 {{- end -}}
-
-
-{{- /* Every post image becomes its own film frame: full picture-area
-       width, clear window. Portrait/square images (not wider than 1.2:1)
-       get --tall: centered in the frame, capped to the screen height (see .film-post-frame in
-       custom.css; the window is cut by extend-footer.html like any
-       .film-frame). */ -}}
-{{- $landscape := false -}}
-{{- with $resource -}}
-  {{- if and (eq .ResourceType "image") (ne .MediaType.SubType "svg") -}}
-    {{- $landscape = gt (mul .Width 10) (mul .Height 12) -}}
-  {{- end -}}
-{{- end -}}
-{{- $isRaster := false -}}
-{{- with $resource -}}{{- $isRaster = and (eq .ResourceType "image") (ne .MediaType.SubType "svg") -}}{{- end -}}
-{{- if and (not $isRemote) (not $resource) (not (hasPrefix $urlStr "/")) -}}
-  {{- /* Never publish a broken image: leave it out and say so in the build. */ -}}
-  {{- warnf "Image not found, left out of the page: %q in %s" $urlStr .Page.File.Path -}}
+{{- if $res -}}
+  {{- $img := partial "img/responsive.html" (dict "res" $res) -}}
+  {{- $ar := 1.6 -}}{{- if $img.height -}}{{- $ar = div (float $img.width) $img.height -}}{{- end -}}
+<figure class="still" style="--ar:{{ printf "%.4f" $ar }}"><a href="{{ $img.zoom }}" data-zoom><img src="{{ $img.src }}"{{ with $img.srcset }} srcset="{{ . }}" sizes="min(94vw, 1312px, calc(82vh * {{ printf "%.3f" $ar }}))"{{ end }} width="{{ $img.width }}" height="{{ $img.height }}" alt="{{ $alt }}" loading="lazy" decoding="async"></a><span class="edge" aria-hidden="true">{{ .Page.Title }}<b>{{ add .Ordinal 1 }}</b></span>{{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>
+{{- else if $url.Scheme -}}
+<figure class="still"><img src="{{ .Destination | safeURL }}" alt="{{ $alt }}" loading="lazy"></figure>
 {{- else -}}
-<figure
-  {{- if $isRaster }} class="film-frame film-post-frame{{ if not $landscape }} film-post-frame--tall{{ end }}"{{ end -}}
-  {{- range $k, $v := .Attributes -}}
-    {{- if $v -}}
-      {{- printf " %s=%q" $k ($v | transform.HTMLEscape) | safeHTMLAttr -}}
-    {{- end -}}
-  {{- end -}}>
-  {{- /* film-grain: corner grain/vignette overlay, see assets/css/custom.css */ -}}
-  <span class="film-grain">
-  {{- if $isRemote -}}
-    {{- template "RenderImageSimple" (dict "imgObj" "" "src" $urlStr "alt" $altText) -}}
-  {{- else if $resource -}}
-    {{- $isSVG := eq $resource.MediaType.SubType "svg" -}}
-    {{- $shouldOptimize := and (not $disableImageOptimizationMD) (not $isSVG) -}}
-    {{- if $shouldOptimize -}}
-      {{- template "RenderImageResponsive" (dict "imgObj" $resource "alt" $altText "landscape" $landscape) -}}
-    {{- else -}}
-      {{/* Not optimize image
-        If it is an SVG file, pass the permalink
-        Otherwise, pass the resource to allow width and height attributes
-      */}}
-      {{- if $isSVG -}}
-        {{- template "RenderImageSimple" (dict "imgObj" "" "src" $resource.RelPermalink "alt" $altText) -}}
-      {{- else -}}
-        {{- template "RenderImageSimple" (dict "imgObj" $resource "src" $resource.RelPermalink "alt" $altText) -}}
-      {{- end -}}
-    {{- end -}}
-  {{- else -}}
-    {{- template "RenderImageSimple" (dict "imgObj" "" "src" $urlStr "alt" $altText) -}}
-  {{- end -}}
-  </span>
-
-  {{- template "RenderImageCaption" (dict "caption" $caption) -}}
-</figure>
+  {{- /* Never publish a broken image: leave it out and say so in the build. */ -}}
+  {{- warnf "Image not found, left out of the page: %q in %s" .Destination .Page.File.Path -}}
 {{- end -}}

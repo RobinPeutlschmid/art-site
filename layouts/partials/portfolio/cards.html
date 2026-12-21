@@ -1,0 +1,24 @@
+{{/* Project covers in justified rows. Nothing is cropped: each cover keeps its
+     own shape and a row shares one height (see .row in site.css).
+     Dict: pages, kind (true = show each entry's category). Entries without any image become text cards. */}}
+<ul class="row row--cards">
+{{ range $i, $p := .pages }}
+  {{ $res := (partial "portfolio/feature-image.html" .).res }}
+  {{ $ar := 1.4 }}{{ $img := dict }}
+  {{ with $res }}
+    {{ $img = partial "img/responsive.html" (dict "res" .) }}
+    {{ $ar = div (float $img.width) $img.height }}
+  {{ end }}
+  <li style="--ar:{{ printf "%.4f" $ar }}">
+    <a href="{{ .RelPermalink }}">
+      {{ if $res }}
+      <img src="{{ $img.src }}"{{ with $img.srcset }} srcset="{{ . }}" sizes="min(92vw, {{ math.Ceil (mul $ar 440) }}px)"{{ end }} width="{{ $img.width }}" height="{{ $img.height }}" alt="" decoding="async"{{ if gt $i 1 }} loading="lazy"{{ end }}>
+      {{ else }}
+      <span class="card-text">{{ .Description }}</span>
+      {{ end }}
+      <span class="card-title">{{ .Title }}</span>
+      {{ if $.kind }}<span class="card-kind">{{ .Parent.Title }}</span>{{ end }}
+    </a>
+  </li>
+{{ end }}
+</ul>

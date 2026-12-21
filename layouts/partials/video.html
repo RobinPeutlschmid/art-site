@@ -1,0 +1,22 @@
+{{/* YouTube video as a still with a play button; the player (and any contact
+     with YouTube) only loads on click, see site.js. Without JS it is a link.
+     Dict: id, params ("start=8"), poster (image resource, optional), label,
+     eager, sizes. Falls back to YouTube's own thumbnail, fetched at build. */}}
+{{- $poster := .poster -}}
+{{- if not $poster -}}
+  {{- range slice "maxresdefault" "hqdefault" -}}
+    {{- if not $poster -}}
+      {{- with try (resources.GetRemote (printf "https://i.ytimg.com/vi/%s/%s.jpg" $.id .)) -}}
+        {{- with .Value -}}{{- $poster = . -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $q := .params | default "" -}}
+<a class="video" href="https://www.youtube.com/watch?v={{ .id }}{{ with $q }}&{{ . | safeURL }}{{ end }}" data-id="{{ .id }}" data-params="{{ $q }}">
+{{- with $poster -}}
+  {{- $img := partial "img/responsive.html" (dict "res" .) -}}
+  <img src="{{ $img.src }}"{{ with $img.srcset }} srcset="{{ . }}" sizes="{{ $.sizes | default "(min-width: 1400px) 1312px, 94vw" }}"{{ end }} width="{{ $img.width }}" height="{{ $img.height }}" alt="" {{ if $.eager }}fetchpriority="high"{{ else }}loading="lazy"{{ end }}>
+{{- end -}}
+<span class="video-play"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0l14 8-14 8z" fill="currentColor"/></svg>{{ .label | default "Play video" }}</span></a>
+{{- /**/ -}}
