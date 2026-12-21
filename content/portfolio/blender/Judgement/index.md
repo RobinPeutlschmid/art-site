@@ -6,8 +6,6 @@ weight: 10
 draft: false
 ---
 
-<!-- Trailer or demo reel: replace VIDEO_ID with the YouTube ID (the part after v= in the URL). Delete this line if there's no video. -->
-{{< youtubeLite id="VIDEO_ID" label="" >}}
 
 ![](blender/Judgement/cover.png)
 
