@@ -1,7 +1,10 @@
 ---
 title: Noir Blood Bath
 description: CGI scene created for my VFX showreel for application for UTB visual effects studies.
-featureimage: cover.png
+featureimage: finalgraded.png
+role: Story, partial modeling, scene arranging, animation, camera, particles, environment, lighting
+tools:
+  - Blender
 weight: 10
 draft: false
 ---

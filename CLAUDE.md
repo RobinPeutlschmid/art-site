@@ -32,14 +32,16 @@ Blowfish is still installed as a git submodule (themes/blowfish) but only suppli
 ## Design ("grading room with the lights off")
 Direction agreed with Robin, made with the unslop skill. Goal: represent Robin as a "VFX generalist with a focus on 3D" while studying. English only. The old film-strip design is in git history before the redesign.
 - True black page and untinted greys, so nothing shifts the colour of the work and black bars baked into film stills vanish. NEVER put grain, dirt, filters, tints or crops on the work
-- One accent, amber `--edge`, only for edge numbers, the wipe line and focus outlines. One typeface, Familjen Grotesk (self-hosted, assets/fonts), weights 400/500
+- One accent, amber `--edge`, only for edge numbers, the wipe line and focus outlines. One typeface, Plus Jakarta Sans (Robin's choice, self-hosted in assets/fonts), weights 400/500
 - Signature: film "edge print" (entry title + still number) running up the right side of each still
 - Styles in `assets/css/site.css`, behaviour in `assets/js/site.js` (video, wipe, large view). No Tailwind
 - `.row` = justified rows: items grow by aspect ratio (`--ar`), so a row shares one height with nothing cropped. Used for covers (`partials/portfolio/cards.html`) and stills
 - Home (`layouts/index.html`): reel and selected work come from `reel` and `pinned` in `content/_index.md`
 - Entries (`_default/single.html`): title, description, optional credits from front matter (`role`, `tools`, `team`, `year`, text or list), wipe, content. `partials/entry-content.html` lifts images/videos out of paragraphs and groups neighbouring images into rows
-- Wipe (`partials/wipe.html`) appears by file name alone: `final.*` (or `after.*`) plus any of `clay.*`, `wire*.*`, `plate.*`, `before.*` in the entry folder, same frame size
+- Wipe (`partials/wipe.html`) appears by file name alone: `final*` (or `after*`) plus any of `clay*`, `wire*`, `plate*`, `before*` in the entry folder, same frame size. A `clay_fit.png` style name (screenshot scaled and padded to the final frame) wins over the raw file
 - Video (`partials/video.html`): local poster (the entry's cover), YouTube only loads on click. A bare YouTube link on its own line works the same as `youtubeLite`
+- About page: everything is front matter in `content/about.md`, rendered by `layouts/_default/about.html`
+- The repo is PUBLIC and the vault may hold a CV with a phone number: PDFs are excluded in both sync scripts and .gitignore
 - Missing images and an unfilled `VIDEO_ID` are left out of the page with a build warning
 - Headless screenshots: lazy images often render blank; test on a copy with loading=lazy replaced by eager
 

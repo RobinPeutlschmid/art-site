@@ -1,12 +1,14 @@
 {{/* Before/after wipe, built from file names alone. Put a finished frame named
-     "final" (or "after") in the entry's folder next to any of: clay, wire,
-     plate, before. Same camera and frame size for all of them. */}}
+     final... (or after...) in the entry's folder next to any of: clay..., wire...,
+     plate..., before... Same camera and frame size for all of them. */}}
 {{- $imgs := .Resources.ByType "image" -}}
-{{- $after := or ($imgs.GetMatch "final.*") ($imgs.GetMatch "after.*") -}}
+{{- $after := or ($imgs.GetMatch "final*.*") ($imgs.GetMatch "after*.*") -}}
 {{- $layers := slice -}}
-{{- range slice (slice "plate.*" "Plate") (slice "before.*" "Before") (slice "clay.*" "Clay") (slice "wire*.*" "Wireframe") -}}
+{{- range slice (slice "plate" "Plate") (slice "before" "Before") (slice "clay" "Clay") (slice "wire" "Wireframe") -}}
   {{- $label := index . 1 -}}
-  {{- with $imgs.GetMatch (index . 0) -}}{{- $layers = $layers | append (dict "res" . "label" $label) -}}{{- end -}}
+  {{- $n := index . 0 -}}
+  {{- /* "clay_fit.png" (scaled and padded to match the final) wins over "clay.png" */ -}}
+  {{- with or ($imgs.GetMatch (printf "%s*_fit.*" $n)) ($imgs.GetMatch (printf "%s*.*" $n)) -}}{{- $layers = $layers | append (dict "res" . "label" $label) -}}{{- end -}}
 {{- end -}}
 {{- if and $after $layers -}}
   {{- $f := partial "img/responsive.html" (dict "res" $after) -}}

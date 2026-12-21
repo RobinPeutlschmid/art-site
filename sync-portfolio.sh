@@ -7,7 +7,8 @@ rsync -av --delete \
   "/home/robinp/code/art-site/content/portfolio/" \
   --exclude="_Templates/" \
   --exclude=".obsidian/" \
-  --exclude="_index.md"
+  --exclude="_index.md" \
+  --exclude="*.pdf"
 
 echo "Staging changes..."
 cd /home/robinp/code/art-site

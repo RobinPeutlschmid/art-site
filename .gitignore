@@ -3,3 +3,6 @@ public/
 resources/_gen/
 content/journal/_templates/
 .hugo_cache/
+
+# CVs and other documents dropped in the vault must never be published
+content/**/*.pdf

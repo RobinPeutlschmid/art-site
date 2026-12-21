@@ -17,7 +17,7 @@ html { background: var(--bg); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column;
   color: var(--text); background: var(--bg);
-  font: 400 17px/26px "Familjen Grotesk", system-ui, sans-serif;
+  font: 400 16px/26px "Plus Jakarta Sans", system-ui, sans-serif;
 }
 main { flex: 1; width: 100%; max-width: 1568px; margin: 0 auto; padding: 0 var(--pad) 96px; }
 img { display: block; max-width: 100%; height: auto; }
@@ -41,8 +41,8 @@ a:hover { text-decoration-color: currentColor; }
 
 /* Home: name and role beside the reel */
 .intro { display: grid; grid-template-columns: minmax(296px, 1fr) minmax(0, 3fr); gap: 48px; align-items: center; min-height: min(calc(100vh - 72px), 860px); padding-bottom: 48px; }
-.intro h1 { font-size: 52px; line-height: 54px; letter-spacing: -0.02em; }
-.intro-role { margin-top: 16px; font-size: 20px; line-height: 28px; color: var(--text-2); }
+.intro h1 { font-size: 48px; line-height: 54px; letter-spacing: -0.02em; }
+.intro-role { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--text-2); }
 .intro-links { margin-top: 32px; }
 .button { display: inline-block; padding: 10px 18px; border-radius: 4px; background: var(--text); color: #000; font-weight: 500; text-decoration: none; transition: background-color 150ms var(--ease); }
 .button:hover { background: #fff; }
@@ -51,9 +51,9 @@ a:hover { text-decoration-color: currentColor; }
 .block-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; }
 .block-head h2 { font-size: 24px; line-height: 32px; }
 .block-head h2 a { text-decoration: none; }
-.page-title, .entry h1 { font-size: 44px; line-height: 48px; letter-spacing: -0.02em; }
+.page-title, .entry h1 { font-size: 40px; line-height: 48px; letter-spacing: -0.02em; }
 .page-title { padding-top: 56px; }
-.page-lead { margin-top: 12px; max-width: 40rem; font-size: 20px; line-height: 28px; color: var(--text-2); }
+.page-lead { margin-top: 12px; max-width: 40rem; font-size: 18px; line-height: 28px; color: var(--text-2); }
 .page-lead + .row, .page-lead + .log, .page-title + .log { margin-top: 48px; }
 
 /* Justified rows. Each item grows in proportion to its aspect ratio (--ar), so
@@ -108,6 +108,15 @@ a:hover { text-decoration-color: currentColor; }
 .tags { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 48px; color: var(--text-2); }
 .next { display: flex; justify-content: space-between; gap: 24px; margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--line); }
 
+/* About */
+.cv { display: grid; gap: 48px; margin-top: 56px; }
+.cv section { display: grid; grid-template-columns: 200px minmax(0, 42rem); gap: 16px 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+.cv h2 { font-size: 16px; line-height: 26px; }
+.cv ul { display: grid; gap: 20px; list-style: none; padding: 0; }
+.cv-when { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cv-what { font-weight: 500; }
+.cv-detail { color: var(--text-2); }
+
 /* Wipe */
 .wipe { --x: 50%; margin-bottom: 48px; max-width: min(100%, calc(82vh * var(--ar))); }
 .wipe-frame { position: relative; overflow: hidden; }
@@ -153,13 +162,15 @@ a:hover { text-decoration-color: currentColor; }
   .row--stills { --h: 200px; --max: 200vh; gap: 16px 4px; }
   .block { padding-top: 56px; }
   .log a { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .cv section { grid-template-columns: minmax(0, 1fr); }
   .log-strip { margin-top: 12px; height: 110px; }
   .log-strip img { height: 110px; }
   .video-play { left: 16px; bottom: 16px; }
 }
 @media (max-width: 480px) {
-  .top-name { font-size: 16px; }
-  .top nav { gap: 14px; font-size: 16px; }
+  .top { height: auto; flex-wrap: wrap; gap: 0 24px; padding-top: 12px; }
+  .top-name { padding: 8px 0; }
+  .top nav { width: 100%; gap: 20px; }
   .foot { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

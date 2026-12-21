@@ -25,7 +25,7 @@
       {{ $featured = resources.GetRemote . }}
     {{ end }}
   {{ else }}
-    {{ $featured = resources.Get . }}
+    {{ $featured = or ($page.Resources.Get .) (resources.Get .) }}
   {{ end }}
 {{ end }}
 

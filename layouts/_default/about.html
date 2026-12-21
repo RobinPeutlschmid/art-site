@@ -1,0 +1,21 @@
+{{/* Selected via front matter: layout: about. All content is front matter. */}}
+{{ define "main" }}
+<h1 class="page-title">{{ .Title }}</h1>
+<p class="page-lead">{{ .Params.intro }}</p>
+<div class="cv">
+  {{ range .Params.sections }}
+  <section>
+    <h2>{{ .title }}</h2>
+    <ul>
+      {{ range .items }}
+      <li>
+        {{ with .what }}<p class="cv-what">{{ . }}</p>{{ end }}
+        {{ with .when }}<p class="cv-when">{{ . }}</p>{{ end }}
+        {{ with .detail }}<p class="cv-detail">{{ . }}</p>{{ end }}
+      </li>
+      {{ end }}
+    </ul>
+  </section>
+  {{ end }}
+</div>
+{{ end }}

@@ -27,12 +27,12 @@
 <meta property="og:image:height" content="{{ $og.Height }}">
 <meta name="twitter:card" content="summary_large_image">
 {{- end }}{{ end }}
-{{- $font := resources.Get "fonts/fg-latin.woff2" | fingerprint }}
-{{- $fontx := resources.Get "fonts/fg-latin-ext.woff2" | fingerprint }}
+{{- $font := resources.Get "fonts/pjs-latin.woff2" | fingerprint }}
+{{- $fontx := resources.Get "fonts/pjs-latin-ext.woff2" | fingerprint }}
 <link rel="preload" href="{{ $font.RelPermalink }}" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Familjen Grotesk";src:url({{ $font.RelPermalink }}) format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:"Familjen Grotesk";src:url({{ $fontx.RelPermalink }}) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F}
+@font-face{font-family:"Plus Jakarta Sans";src:url({{ $font.RelPermalink }}) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url({{ $fontx.RelPermalink }}) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F}
 </style>
 {{- $css := resources.Get "css/site.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

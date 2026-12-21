@@ -21,9 +21,14 @@
   weight = 20
 
 [[main]]
+  name = "About"
+  pageRef = "about"
+  weight = 30
+
+[[main]]
   name = "Contact"
   pageRef = "contact"
-  weight = 30
+  weight = 40
 
 [[footer]]
   name = "RSS"
