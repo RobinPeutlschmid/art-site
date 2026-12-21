@@ -54,7 +54,11 @@
 {{- $resource := "" -}}
 
 {{- if not $isRemote -}}
-  {{- $resource = or ($.Page.Resources.GetMatch $urlStr) (resources.Get $urlStr) -}}
+  {{/* Obsidian writes links as URL-escaped names ("Pasted%20image.png") and
+       sometimes as vault paths ("vfx/Odraz/cover.png"). Decode first, then try
+       the path as written, then just its file name inside this bundle. */}}
+  {{- $path := urls.PathUnescape $url.Path -}}
+  {{- $resource = or ($.Page.Resources.Get $path) (resources.Get $path) ($.Page.Resources.Get (path.Base $path)) -}}
   {{/* Apply EXIF orientation so portrait photos (e.g. iPhone JPGs with an
        orientation flag) don't render sideways and are classified by their
        real shape below. Only JPEG/TIFF carry it — skipping PNGs avoids a
@@ -80,6 +84,10 @@
 {{- end -}}
 {{- $isRaster := false -}}
 {{- with $resource -}}{{- $isRaster = and (eq .ResourceType "image") (ne .MediaType.SubType "svg") -}}{{- end -}}
+{{- if and (not $isRemote) (not $resource) (not (hasPrefix $urlStr "/")) -}}
+  {{- /* Never publish a broken image: leave it out and say so in the build. */ -}}
+  {{- warnf "Image not found, left out of the page: %q in %s" $urlStr .Page.File.Path -}}
+{{- else -}}
 <figure
   {{- if $isRaster }} class="film-frame film-post-frame{{ if not $landscape }} film-post-frame--tall{{ end }}"{{ end -}}
   {{- range $k, $v := .Attributes -}}
@@ -114,3 +122,4 @@
 
   {{- template "RenderImageCaption" (dict "caption" $caption) -}}
 </figure>
+{{- end -}}

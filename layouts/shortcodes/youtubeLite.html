@@ -1,0 +1,12 @@
+{{- /* Theme shortcode, plus one change: the unfilled "VIDEO_ID" placeholder from
+      the Obsidian template renders nothing instead of a dead player. */ -}}
+{{- if eq (.Get "id") "VIDEO_ID" -}}
+  {{- warnf "youtubeLite placeholder VIDEO_ID not filled in: %s" .Page.File.Path -}}
+{{- else -}}
+{{- $id := .Get "id" | default "SgXhGb-7QbU" -}}
+{{- $label := .Get "id" | default "Blowfish" -}}
+{{- $params := .Get "params" -}}
+
+
+<lite-youtube videoid="{{ $id }}" playlabel="{{ $label }}" params="{{ $params }}"></lite-youtube>
+{{- end -}}
