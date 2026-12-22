@@ -4,6 +4,9 @@
 Copies the Portfolio and Art Journal folders from the vault, shrinks oversized
 images, checks the articles, opens a preview, and publishes after a "y".
 The vault itself is never changed. Needs only Python, git and Hugo.
+
+Journal posts written on the website (/admin/) are not in the vault. They are
+kept, and so are website edits to posts that did not change in Obsidian since.
 """
 import hashlib, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, time
 import urllib.request
@@ -112,9 +115,28 @@ def tidy(data):
     return re.sub(rb"(?m)^[ \t]+(?=\{\{<|!\[)", b"", data)
 
 
+def blob(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def web_files():
+    """{path: every version git has seen} for files last changed at /admin/.
+    Its commits start with "Web:" (static/admin/config.yml)."""
+    last, seen = {}, {}
+    out = git("log", "--format=%x01%s", "--raw", "-z", "--no-abbrev", "--no-renames", "--", "content/journal")
+    for commit in out.split("\x01")[1:]:
+        subject, _, raw = commit.partition("\0")
+        parts = raw.strip("\0\n").split("\0")
+        for info, path in zip(parts[::2], parts[1::2]):
+            last.setdefault(path, subject.startswith("Web:"))
+            seen.setdefault(path, set()).update(info.split()[2:4])
+    return {p: seen[p] for p, web in last.items() if web}
+
+
 def sync():
     notes, copies, jobs = [], [], {}
     removals = []
+    web = web_files()
     for folder, target in FOLDERS:
         src_root, dst_root = VAULT / folder, REPO / target
         if not src_root.is_dir():
@@ -140,23 +162,32 @@ def sync():
                 old = dst.read_bytes() if dst.is_file() else None
                 if old == data:
                     continue
+                online = web.get(str(dst.relative_to(REPO)))
                 cached = None
                 if needs_shrinking(src, data):
                     cached = CACHE / (hashlib.sha256(data + str(MAX_SIDE).encode()).hexdigest() + src.suffix.lower())
                     if not cached.exists():
                         jobs[cached] = src
-                copies.append((dst, data, cached))
+                copies.append((dst, data, cached, online, f"{folder}/{rel}"))
         if not wanted:
             stop(f"{src_root} is empty, so publishing would delete everything. Nothing was changed.")
         removals += [p for p in dst_root.rglob("*") if p.is_file() and p.name != "_index.md"
                      and not SKIP_DIRS & set(p.relative_to(dst_root).parts)
-                     and p.relative_to(dst_root) not in wanted]
+                     and p.relative_to(dst_root) not in wanted
+                     and str(p.relative_to(REPO)) not in web]
     if jobs:
         print(f"Shrinking {len(jobs)} large image{'s' * (len(jobs) > 1)}...")
         shrink(jobs)
-    for dst, data, cached in copies:
+    for dst, data, cached, online, name in copies:
+        original = data
         if cached:
             data = cached.read_bytes()
+        if online:
+            if {blob(original), blob(data)} & online:
+                notes.append(f"Newer on the website, kept as it is there: {name}")
+                continue
+            if not dst.is_file() or dst.read_bytes() != data:
+                notes.append(f"CHANGED IN BOTH PLACES, the Obsidian version replaces the website one: {name}")
         if dst.is_file() and dst.read_bytes() == data:
             continue
         dst.parent.mkdir(parents=True, exist_ok=True)

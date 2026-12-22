@@ -79,6 +79,13 @@ Direction agreed with Robin, made with the unslop skill. Goal: represent Robin a
 3. Run `./publish` (or double-click `publish.cmd` on Windows). It copies both vault folders, shrinks images over 2560 px (which also drops EXIF/GPS), lists changes and problems, opens a preview, and on "y" commits `content/`, pushes and waits for the deploy. The vault is never modified
 4. `./publish` commits everything changed under `content/`, including `about.md`, the home page and category `_index.md` files. For config/layout changes: git add/commit/push manually
 
+## Journal from the phone (/admin/)
+- `static/admin/` is Sveltia CMS (journal only). It commits straight to master through the GitHub API, sign-in is a fine-grained token (this repo, Contents read/write) kept in the browser. New post directly: `/admin/#/collections/journal/new`. Unlinked and noindex, not secret
+- The script is pinned with a checksum. To update: change the version and `integrity` in `static/admin/index.html` (`openssl dgst -sha384 -binary sveltia-cms.js | base64 -w0`)
+- Photos picked there go to the `photos` front matter list, shown after the text by `partials/entry-content.html`. Shrunk to 2560 px WebP in the browser, EXIF/GPS removed
+- Its commits start with "Web:". `./publish` relies on that (`web_files()`) to keep posts that are not in the vault, and website edits to posts unchanged in Obsidian. Changed in both: the Obsidian version wins, with a note
+- `timeZone` in hugo.toml is needed: otherwise a post made just after midnight in Prague is "in the future" on GitHub and gets skipped
+
 ## Git
 - Remote: https://github.com/RobinPeutlschmid/art-site
 - Default branch: master

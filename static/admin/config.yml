@@ -1,0 +1,70 @@
+# Sveltia CMS: write journal posts from a phone or any browser at /admin/
+# Docs: https://sveltiacms.app/en/docs
+
+backend:
+  name: github
+  repo: RobinPeutlschmid/art-site
+  branch: master
+  auth_methods: [token]
+  # ./publish recognises web posts by the "Web:" prefix. Do not change it.
+  commit_messages:
+    create: 'Web: new {{collection}} {{slug}}'
+    update: 'Web: edit {{collection}} {{slug}}'
+    delete: 'Web: delete {{collection}} {{slug}}'
+    uploadMedia: 'Web: upload {{path}}'
+    updateMedia: 'Web: update {{path}}'
+    deleteMedia: 'Web: delete {{path}}'
+
+site_url: https://www.robinpeutlschmid.cz
+app_title: Journal
+logo:
+  src: /android-chrome-192x192.png
+
+media_folder: assets/img
+public_folder: /img
+
+# Shrunk in the browser before upload, which also removes EXIF and GPS.
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 90
+          width: 2560
+          height: 2560
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  maxlength: 60
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: journal
+    label: Journal
+    label_singular: Post
+    folder: content/journal
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    slug: '{{title}}'
+    preview_path: 'journal/{{slug | slugify | lower}}/'
+    summary: '{{title}}'
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    editor:
+      preview: false
+    fields:
+      - { name: title, label: Title }
+      - { name: body, label: Text, widget: richtext, required: false, buttons: [bold, italic, link], editor_components: [image] }
+      - { name: photos, label: Photos, widget: image, multiple: true, required: false }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
+      - { name: draft, label: Hide from the site, widget: boolean, default: false, required: false }

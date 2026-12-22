@@ -1,6 +1,9 @@
 theme = "blowfish"
 baseURL = "https://www.robinpeutlschmid.cz/"
 defaultContentLanguage = "en"
+# Without this a post made just after midnight counts as "in the future" on
+# GitHub's UTC machines, and Hugo leaves it out.
+timeZone = "Europe/Prague"
 enableRobotsTXT = true
 summaryLength = 0
 pluralizeListTitles = false

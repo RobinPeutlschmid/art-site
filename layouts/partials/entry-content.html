@@ -3,6 +3,12 @@
       follow each other are wrapped in one justified .row. */ -}}
 {{- /* leftover template comments would keep media stuck in its paragraph */ -}}
 {{- $c := replaceRE `<!--[\s\S]*?-->` "" (string .Content) -}}
+{{- /* posts made at /admin/ list their pictures in front matter: photos */ -}}
+{{- with .Params.photos -}}
+  {{- $md := "" -}}
+  {{- range . -}}{{- $md = printf "%s![](<%s>)\n\n" $md . -}}{{- end -}}
+  {{- $c = printf "%s\n%s" $c ($.RenderString (dict "display" "block") $md) -}}
+{{- end -}}
 {{- $c = replaceRE `<p>\s*((?:(?:<figure class="still"[\s\S]*?</figure>|<a class="video"[\s\S]*?</a>)\s*(?:<br\s*/?>\s*)?)+)</p>` "$1" $c -}}
 {{- $c = replaceRE `(</figure>|</svg>[^<]*</span></a>)\s*<br\s*/?>` "$1" $c -}}
 {{- $c = replaceRE `((?:<figure class="still"[\s\S]*?</figure>\s*)+)` "<div class=\"row row--stills\">$1</div>" $c -}}
