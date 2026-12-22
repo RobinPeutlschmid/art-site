@@ -1,5 +1,5 @@
 ---
-title: Need A Hand?
+title: Need A Hand? [WIP]
 description: A short nonsensical stylized animation.
 featureimage:
 role: Everything
@@ -19,6 +19,6 @@ draft: false
 ![](Screenshot%202026-12-22%20003527.png)
 ![](Screenshot%202026-12-22%20003520.png)
 ![](Screenshot%202026-12-22%20003448.png)
-![](blender/The%20First%20Hand%20Shake/cover.png)<!-- Trailer or demo reel: replace VIDEO_ID with the YouTube ID (the part after v= in the URL). Delete this line if there's no video. -->
+![](blender/needahand/cover.png)<!-- Trailer or demo reel: replace VIDEO_ID with the YouTube ID (the part after v= in the URL). Delete this line if there's no video. -->
 
 

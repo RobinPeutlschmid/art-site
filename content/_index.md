@@ -11,7 +11,7 @@ reel:
 # Selected work, in this order.
 pinned:
   - /portfolio/vfx/NoirBloodBath
-  - /portfolio/blender/The First Hand Shake
+  - /portfolio/blender/needahand
   - /portfolio/blender/Judgement
   - /portfolio/blender/Discovery
   - /portfolio/films/Odraz
